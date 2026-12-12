@@ -42,9 +42,10 @@ A database trigger now runs after a new row is created in `auth.users`.
 - The table uses a primary key on `user_id`, an allowed-form constraint, and an ownership RLS policy.
 - Call `NeoLifeWorldStateBridge.LoadAfterLogin` after login and after the correct saved region has loaded.
 - Call `SaveCurrentState` at safe save points and `SaveAtCheckpoint(checkpointId, spawnTransform)` from checkpoint triggers.
+- Add `NeoLifeWorldStateAutoSave` beside the bridge to request a save every 60 seconds (configurable, minimum 15 seconds) and when the app is backgrounded or loses focus. It prevents overlapping autosave requests.
 - The bridge restores player position and human/snake/dragon form only when the saved region matches the currently loaded region. A region streaming/scene loader must load other regions first.
 - The client-side checks are convenience validation only. RLS and database constraints remain the security boundary.
-- This starter does not yet implement background autosave, conflict resolution, offline queueing, or retry/backoff. Add these only after the first playable save/load test.
+- Autosave is best-effort: Android may suspend the app before a background save finishes. This starter still does not implement conflict resolution, offline queueing, or retry/backoff; test save/load and network interruption before production.
 
 ## Important implementation notes
 - This is a REST-based starter integration, not a finished account system.
