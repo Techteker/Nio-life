@@ -57,7 +57,8 @@ The tree is a manual Unity Editor assembly guide, not a committed Unity scene fi
 12. Add the backend clients and `NeoLifeWorldStateBridge`; assign the player root and controller. After successful login and after the correct region is loaded, call `LoadAfterLogin`. Checkpoint triggers call save automatically.
 12a. Add `NeoLifeWorldStateAutoSave` to the same backend/gameplay manager and assign the bridge. Default autosave interval is 60 seconds. Background saves are best-effort and must be tested on Android.
 13. Add a separate trigger volume below the playable ground for falls/death zones. Attach `NeoLifeRespawnZone`, assign a safe respawn Transform above the collision ground, and assign the World State Bridge. The zone teleports the player and requests a save. Do not place the respawn point inside the trigger volume.
-14. If using Animator, add parameters: Float `Speed`, Bool `IsGrounded`, Float `VerticalSpeed`, Int `Form`.
+14. Add an Animator to Astra's visual root and assign it to the player controller. Add parameters: Float `Speed`, Bool `IsGrounded`, Float `VerticalSpeed`, Int `Form`, Bool `IsFlying`, Trigger `Jump`. Root Motion is disabled because the CharacterController owns movement.
+15. Create an Animator Controller with Idle as the default state. Add locomotion transitions driven by `Speed` (Idle below 0.1, Walk at 0.1+, Run at a higher threshold), a Jump transition driven by `Jump`, and a landing transition when `IsGrounded` becomes true. Add a Dragon flight state driven by `IsFlying`; use `Form` to branch between Human, Snake and Dragon state sub-state machines.
 
 
 ## Important integration limits
@@ -80,6 +81,8 @@ The tree is a manual Unity Editor assembly guide, not a committed Unity scene fi
 - [ ] Test joystick with one finger and verify pointer release resets movement.
 - [ ] Test right-side camera drag without blocking action buttons.
 - [ ] Test Jump, Sprint and Dragon flight hold/release behavior.
+- [ ] Verify Animator parameters exactly match the documented names and that root motion is disabled.
+- [ ] Verify idle/walk/run/jump transitions on the actual Astra rig after splat-skeleton import.
 - [ ] Test the fall/death trigger and confirm Astra respawns above the ground.
 - [ ] Import Viggle Splat Engine and test Astra + Neo City on Android.
 - [ ] Connect Supabase Auth, test signup/login, then verify save/load at a checkpoint.
