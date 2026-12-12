@@ -16,6 +16,9 @@ namespace NeoLife.Backend
         public long reward_xp;
         public string region_id;
         public bool is_available;
+        public string objective_type;
+        public string objective_target_id;
+        public int target_count;
     }
 
     [Serializable] public class NeoLifeQuestProgressData
@@ -34,8 +37,7 @@ namespace NeoLife.Backend
         public string completed_at;
     }
 
-    // Mirrors accepted quest/progress to the player's own Supabase rows.
-    // Never writes player_wallets, wallet_transactions, XP or inventory rewards.
+    // Quest writes go through authenticated Edge Functions. Never writes wallet or inventory directly.
     public sealed class NeoLifeQuestClient : MonoBehaviour
     {
         [SerializeField] private NeoLifeSupabaseConfig config;
@@ -43,28 +45,20 @@ namespace NeoLife.Backend
 
         [Serializable] private class CatalogArray { public NeoLifeQuestCatalogItem[] items; }
         [Serializable] private class PlayerQuestArray { public NeoLifePlayerQuest[] items; }
-        [Serializable] private class AcceptPayload
+        [Serializable] private class QuestActionPayload
         {
-            public string user_id;
-            public string quest_id;
-            public string status;
-            public ProgressPayload progress;
+            public string action;
+            public string questId;
+            public string eventId;
+            public string objectiveType;
+            public string targetId;
+            public int amount;
         }
-        [Serializable] private class ProgressPayload
-        {
-            public int current;
-            public int target;
-        }
-        [Serializable] private class ProgressPatch
-        {
-            public ProgressPayload progress;
-            public string status;
-            public string completed_at;
-        }
+        [Serializable] private class ClaimPayload { public string questId; }
 
         public void LoadCatalog(Action<NeoLifeQuestCatalogItem[]> onSuccess, Action<string> onError = null)
         {
-            StartCoroutine(GetRoutine("quest_catalog?select=id,title,description,quest_type,reward_coins,reward_xp,region_id,is_available&is_available=eq.true&order=id.asc",
+            StartCoroutine(GetRoutine("quest_catalog?select=id,title,description,quest_type,reward_coins,reward_xp,region_id,is_available,objective_type,objective_target_id,target_count&is_available=eq.true&order=id.asc",
                 json => onSuccess?.Invoke(JsonUtility.FromJson<CatalogArray>("{\"items\":" + json + "}").items), onError));
         }
 
@@ -80,31 +74,31 @@ namespace NeoLife.Backend
         public void AcceptQuest(string questId, int targetCount = 1, Action onSuccess = null, Action<string> onError = null)
         {
             if (!RequireSession(onError)) return;
-            var payload = new AcceptPayload
-            {
-                user_id = auth.CurrentSession.user.id,
-                quest_id = questId,
-                status = "active",
-                progress = new ProgressPayload { current = 0, target = Mathf.Max(1, targetCount) }
-            };
-            StartCoroutine(SendRoutine("player_quests?on_conflict=user_id,quest_id", "POST", JsonUtility.ToJson(payload),
-                "resolution=ignore-duplicates,return=minimal", onSuccess, onError));
+            var payload = new QuestActionPayload { action = "accept", questId = questId };
+            StartCoroutine(FunctionRoutine("quest-action", JsonUtility.ToJson(payload), _ => onSuccess?.Invoke(), onError));
         }
 
-        public void SaveProgress(string questId, int current, int target, bool completed,
-            Action onSuccess = null, Action<string> onError = null)
+        public void SaveProgress(string questId, string objectiveType, string targetId, int amount = 1,
+            Action<string> onSuccess = null, Action<string> onError = null)
         {
             if (!RequireSession(onError)) return;
-            var patch = new ProgressPatch
+            var payload = new QuestActionPayload
             {
-                progress = new ProgressPayload { current = current, target = target },
-                status = completed ? "completed" : "active",
-                completed_at = completed ? DateTime.UtcNow.ToString("o") : null
+                action = "progress",
+                questId = questId,
+                eventId = Guid.NewGuid().ToString("D"),
+                objectiveType = objectiveType,
+                targetId = targetId,
+                amount = Mathf.Clamp(amount, 1, 5)
             };
-            string filter = "player_quests?user_id=eq." + UnityWebRequest.EscapeURL(auth.CurrentSession.user.id) +
-                "&quest_id=eq." + UnityWebRequest.EscapeURL(questId) + "&status=eq.active";
-            StartCoroutine(SendRoutine(filter, "PATCH", JsonUtility.ToJson(patch),
-                "return=minimal", onSuccess, onError));
+            StartCoroutine(FunctionRoutine("quest-action", JsonUtility.ToJson(payload), onSuccess, onError));
+        }
+
+        public void ClaimQuestReward(string questId, Action<string> onSuccess = null, Action<string> onError = null)
+        {
+            if (!RequireSession(onError)) return;
+            StartCoroutine(FunctionRoutine("claim-quest-reward",
+                JsonUtility.ToJson(new ClaimPayload { questId = questId }), onSuccess, onError));
         }
 
         private IEnumerator GetRoutine(string path, Action<string> onSuccess, Action<string> onError)
@@ -120,20 +114,18 @@ namespace NeoLife.Backend
             }
         }
 
-        private IEnumerator SendRoutine(string path, string method, string body, string prefer,
-            Action onSuccess, Action<string> onError)
+        private IEnumerator FunctionRoutine(string functionName, string body, Action<string> onSuccess, Action<string> onError)
         {
             if (!ValidateConfig(onError)) yield break;
-            using (var req = new UnityWebRequest(config.projectUrl.TrimEnd('/') + "/rest/v1/" + path, method))
+            using (var req = new UnityWebRequest(config.projectUrl.TrimEnd('/') + "/functions/v1/" + functionName, "POST"))
             {
                 req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
                 req.downloadHandler = new DownloadHandlerBuffer();
                 AddHeaders(req);
                 req.SetRequestHeader("Content-Type", "application/json");
-                req.SetRequestHeader("Prefer", prefer);
                 yield return req.SendWebRequest();
                 if (req.result != UnityWebRequest.Result.Success) onError?.Invoke(req.downloadHandler.text);
-                else onSuccess?.Invoke();
+                else onSuccess?.Invoke(req.downloadHandler.text);
             }
         }
 
