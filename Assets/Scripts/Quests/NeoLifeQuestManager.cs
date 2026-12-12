@@ -82,6 +82,29 @@ namespace NeoLife.Quests
             return progressById.TryGetValue(questId, out var state) ? state : null;
         }
 
+        public void ClaimReward(string questId, Action onSuccess = null, Action<string> onError = null)
+        {
+            if (backendClient == null)
+            {
+                onError?.Invoke("Quest backend is not configured.");
+                return;
+            }
+            var state = GetProgress(questId);
+            if (state == null || !state.completed || state.claimed)
+            {
+                onError?.Invoke("This quest is not ready to claim.");
+                return;
+            }
+            backendClient.ClaimQuestReward(questId, _ =>
+            {
+                state.claimed = true;
+                Save(state);
+                var definition = FindDefinition(questId);
+                if (definition != null) ProgressChanged?.Invoke(definition, state);
+                onSuccess?.Invoke();
+            }, onError);
+        }
+
         public int ActiveQuestCount
         {
             get
