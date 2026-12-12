@@ -169,3 +169,11 @@ Added quest scripts:
 - [ ] Connect Supabase Auth, test signup/login, then verify save/load at a checkpoint.
 - [ ] Profile frame time, memory, thermal behavior and battery on the target phone.
 - [ ] Add real Snake/Dragon visual assets and retargeted animation clips.
+
+## Home building & furniture placement
+- `NeoLifeHomeClient` loads the signed-in player's saved home and saves layouts through the `home-save` Edge Function.
+- `NeoLifeFurniturePlacementController` supports prefab-based furniture preview, ground raycast, grid snapping, 90-degree rotation, confirm/cancel, remove-last and cloud save.
+- `NeoLifeHomeBuildingUI` lists furniture/decorations the player owns and wires the build actions.
+- Database source: `supabase/sql/home_building_system.sql`; setup notes: `Docs/HOME_BUILDING_SYSTEM.md`.
+- `player_homes` is now client read-only. The `home-save` Edge Function is committed but not deployed; keep JWT verification enabled.
+- The four starter furniture/decorative catalog records have no asset keys yet, so Unity prefabs still need to be created and mapped by their exact catalog IDs.
