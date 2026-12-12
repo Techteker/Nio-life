@@ -11,7 +11,7 @@ namespace NeoLife.Quests
         public string questId;
         public int current;
         public bool accepted;
-        public bool completed;
+        public bool completed;\n        public bool claimed;
     }
 
     // Local gameplay progress + optional Supabase progress mirror.
@@ -72,7 +72,7 @@ namespace NeoLife.Quests
                 }
 
                 Save(state);
-                backendClient?.SaveProgress(state.questId, state.current, definition.targetCount, state.completed);
+                backendClient?.SaveProgress(state.questId, objective.ToString(), targetId, amount);
                 ProgressChanged?.Invoke(definition, state);
             }
         }
