@@ -87,8 +87,8 @@ namespace NeoLife.Backend
                 status = "active",
                 progress = new ProgressPayload { current = 0, target = Mathf.Max(1, targetCount) }
             };
-            StartCoroutine(SendRoutine("player_quests", "POST", JsonUtility.ToJson(payload),
-                "return=minimal", onSuccess, onError));
+            StartCoroutine(SendRoutine("player_quests?on_conflict=user_id,quest_id", "POST", JsonUtility.ToJson(payload),
+                "resolution=ignore-duplicates,return=minimal", onSuccess, onError));
         }
 
         public void SaveProgress(string questId, int current, int target, bool completed,
