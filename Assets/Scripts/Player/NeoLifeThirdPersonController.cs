@@ -109,6 +109,23 @@ namespace NeoLife.Player
         public void SetSprint(bool held) => sprintHeld = held;
         public void SetFly(float value) => flyInput = Mathf.Clamp(value, -1f, 1f);
 
+        // Safe CharacterController teleport for checkpoint respawn and save restoration.
+        public void TeleportTo(Vector3 position, Quaternion rotation)
+        {
+            if (controller == null) controller = GetComponent<CharacterController>();
+            bool wasEnabled = controller != null && controller.enabled;
+            if (controller != null) controller.enabled = false;
+
+            transform.SetPositionAndRotation(position, rotation);
+
+            if (controller != null) controller.enabled = wasEnabled;
+            verticalVelocity = Vector3.zero;
+            moveInput = Vector2.zero;
+            jumpQueued = false;
+            sprintHeld = false;
+            flyInput = 0f;
+        }
+
         public void SetForm(NeoLifeForm form)
         {
             CurrentForm = form;
