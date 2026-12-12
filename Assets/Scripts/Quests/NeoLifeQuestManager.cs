@@ -45,7 +45,7 @@ namespace NeoLife.Quests
 
             state.accepted = true;
             Save(state);
-            backendClient?.AcceptQuest(questId);
+            backendClient?.AcceptQuest(questId, definition.targetCount);
             ProgressChanged?.Invoke(definition, state);
             return true;
         }
