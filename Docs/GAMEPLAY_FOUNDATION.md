@@ -85,6 +85,8 @@ Added quest scripts:
 - `NeoLifeQuestObjectiveReporter`: trigger-based reporter for collectables, region gates, shops, fishing spots or NPCs. Enemy defeat code should call `NeoLifeQuestManager.ReportProgress` from its death event.
 - `NeoLifeQuestJournalUI`: journal controller with All, Available, Active and Completed filters, quest details, progress and reward previews, and an Accept button.
 - `NeoLifeQuestRowUI`: reusable quest list row component.
+- `NeoLifeRecurringMissionScheduler`: deterministic daily/weekly mission rotation with UTC reset boundaries and per-period local progress.
+- `NeoLifeRecurringMissionUI`: daily/weekly mission cards with progress, reward previews, accept buttons and live reset countdowns.
 - `NeoLifeQuestClient`: reads the Supabase quest catalog and current player's quest rows; writes accepted quest/progress state using the signed-in player's access token.
 
 ### Quest setup in Unity
@@ -98,13 +100,22 @@ Added quest scripts:
 8. Add `NeoLifeQuestJournalUI` to a UI manager. Assign the Quest Manager, panel, Content Transform, row prefab, count/empty labels, detail labels and Accept button. Assign the All, Available, Active and Completed filter buttons. Connect a Journal icon/button OnClick to `Open()` and a close button to `Close()`.
 9. Keep the panel hidden at scene start. Use `Open()` to show it and refresh the current list. The journal displays reward previews only; its Accept button accepts a quest but does not claim rewards.
 
+### Daily and weekly mission setup
+1. Create separate `NeoLifeQuestDefinition` assets for daily and weekly mission pools. Give every asset a unique `questId`, objective target, target count and reward preview.
+2. Add `NeoLifeRecurringMissionScheduler` to the Systems object. Assign the daily pool to `Daily Rotation` and the weekly pool to `Weekly Rotation`. The scheduler deterministically selects one mission from each pool for the current period.
+3. Add `NeoLifeRecurringMissionUI` to the Canvas/UI manager. Assign the scheduler, daily/weekly title, description, progress, countdown and reward Text fields, plus the two Accept buttons.
+4. On collectable/NPC/shop/fishing/region trigger objects, assign the recurring scheduler on `NeoLifeQuestObjectiveReporter`. It can report to both the regular quest manager and recurring scheduler.
+5. Daily periods reset at 00:00 UTC. Weekly periods reset Monday 00:00 UTC. Progress is stored separately for each mission and period in PlayerPrefs; a completed mission is not auto-claimed and rewards are not granted.
+
 ### Current quest-system limits and security
 - Prototype progress is stored locally with PlayerPrefs. Supabase sync mirrors accepted/progress state, but local progress is not automatically reconciled with remote progress on login yet.
 - The current client does not grant coins, gems, XP, inventory items or wallet transactions. Reward numbers on quest assets/catalog are display-only.
 - The existing `player_quests` owner RLS policy limits rows to the signed-in owner, but the client can still modify its own progress/status. Never trust client-reported completion for valuable rewards. Before production, move objective validation and reward claiming into a server-side Edge Function/RPC with idempotency and authoritative checks; keep wallet writes server-side.
 - The current Supabase catalog has eight seed quests. Match ScriptableObject quest IDs to catalog IDs exactly when using the backend.
 - The Quest Journal is a reusable UI controller, not a finished committed Unity Canvas/prefab or art-designed screen. Assemble its panel, row prefab and references manually in Unity.
-- Daily reset scheduler, weekly reset scheduler, server-side claim flow and Unity play-mode tests have not been completed.
+- Daily/weekly rotation currently selects one configured mission from each pool per period and stores progress locally in PlayerPrefs. It is prototype-only, not synced to Supabase, and device clock manipulation can affect rotation/reset.
+- Production daily/weekly resets must be driven by trusted server time and server-side mission state. Add an Edge Function/RPC before enabling valuable rewards or cross-device progress.
+- Server-side claim flow and Unity play-mode tests have not been completed.
 
 ## Important integration limits
 - The controller uses a conventional Unity CharacterController. It does not itself render Gaussian-splat assets or provide collision for the reconstructed scene.
