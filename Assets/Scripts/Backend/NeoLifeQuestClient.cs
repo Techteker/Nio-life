@@ -71,7 +71,7 @@ namespace NeoLife.Backend
                 json => onSuccess?.Invoke(JsonUtility.FromJson<PlayerQuestArray>("{\"items\":" + json + "}").items), onError));
         }
 
-        public void AcceptQuest(string questId, Action onSuccess = null, Action<string> onError = null)
+        public void AcceptQuest(string questId, int targetCount = 1, Action onSuccess = null, Action<string> onError = null)
         {
             if (!RequireSession(onError)) return;
             var payload = new AcceptPayload
@@ -79,7 +79,7 @@ namespace NeoLife.Backend
                 user_id = auth.CurrentSession.user.id,
                 quest_id = questId,
                 status = "active",
-                progress = new ProgressPayload { current = 0, target = 1 }
+                progress = new ProgressPayload { current = 0, target = Mathf.Max(1, targetCount) }
             };
             StartCoroutine(SendRoutine("player_quests", "POST", JsonUtility.ToJson(payload),
                 "return=minimal", onSuccess, onError));
