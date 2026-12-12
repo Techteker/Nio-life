@@ -18,12 +18,18 @@ namespace NeoLife.Backend
         public bool is_available;
     }
 
+    [Serializable] public class NeoLifeQuestProgressData
+    {
+        public int current;
+        public int target;
+    }
+
     [Serializable] public class NeoLifePlayerQuest
     {
         public string id;
         public string quest_id;
         public string status;
-        public string progress;
+        public NeoLifeQuestProgressData progress;
         public string started_at;
         public string completed_at;
     }
