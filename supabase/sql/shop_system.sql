@@ -23,7 +23,11 @@ alter table public.store_catalog drop constraint if exists store_catalog_item_ty
 alter table public.store_catalog add constraint store_catalog_item_type_check
 check (item_type = any (array['outfit','vehicle','pet','furniture','decoration','tool','cosmetic','consumable']::text[]));
 
-create or replace function public.purchase_store_item(
+create schema if not exists private;
+revoke all on schema private from public,anon,authenticated;
+grant usage on schema private to service_role;
+
+create or replace function private.purchase_store_item(
   p_user_id uuid,p_item_id text,p_currency text,p_event_id uuid
 ) returns jsonb
 language plpgsql security definer set search_path = ''
@@ -85,5 +89,15 @@ begin
     'gems',case when p_currency='gems' then v_wallet.gems-v_cost else v_wallet.gems end);
 end;
 $$;
+revoke all on function private.purchase_store_item(uuid,text,text,uuid) from public,anon,authenticated;
+grant execute on function private.purchase_store_item(uuid,text,text,uuid) to service_role;
+
+create or replace function public.purchase_store_item(
+  p_user_id uuid,p_item_id text,p_currency text,p_event_id uuid
+) returns jsonb
+language sql security invoker set search_path = ''
+as $
+  select private.purchase_store_item(p_user_id,p_item_id,p_currency,p_event_id);
+$;
 revoke all on function public.purchase_store_item(uuid,text,text,uuid) from public,anon,authenticated;
 grant execute on function public.purchase_store_item(uuid,text,text,uuid) to service_role;
