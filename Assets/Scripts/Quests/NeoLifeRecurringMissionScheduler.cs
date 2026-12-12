@@ -94,11 +94,18 @@ namespace NeoLife.Quests
         {
             if (definition == null || state == null || !state.accepted || state.completed) return;
             if (definition.objective != objective ||
-                !string.Equals(definition.objectiveTargetId, targetId, StringComparison.OrdinalIgnoreCase)) return;
+                !MatchesTarget(definition.objectiveTargetId, targetId)) return;
             state.current = Mathf.Min(Mathf.Max(1, definition.targetCount), state.current + amount);
             if (state.current >= Mathf.Max(1, definition.targetCount)) state.completed = true;
             SaveProgress(state);
             ProgressChanged?.Invoke(definition, state);
+        }
+
+        private bool MatchesTarget(string configuredTarget, string actualTarget)
+        {
+            if (string.Equals(configuredTarget, actualTarget, StringComparison.OrdinalIgnoreCase)) return true;
+            return configuredTarget == "any_collectible" || configuredTarget == "any_shop" ||
+                configuredTarget == "any_fish" || configuredTarget == "any_region";
         }
 
         private NeoLifeRecurringMissionProgress LoadProgress(NeoLifeQuestDefinition definition, string periodKey)
