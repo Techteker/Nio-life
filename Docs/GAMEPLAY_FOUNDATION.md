@@ -9,7 +9,7 @@ This is the first playable-code foundation, not a finished game build.
 - `NeoLifeVirtualJoystick`: drag joystick with pointer tracking, clamped movement and automatic reset.
 - `NeoLifeTouchCameraLook`: touch-drag camera orbit input.
 - `NeoLifeMobileActionButton`: tap Jump and hold Sprint/Fly Up/Fly Down actions.
-- `NeoLifeFormSwitcher`: UI-callable Human/Snake/Dragon switching with optional visual roots.
+- `NeoLifeFormSwitcher`: validates requested forms, synchronizes assigned visual roots, and blocks switching into a missing form asset once any visual root is configured. If no visual roots are assigned, logical-only switching remains available for greybox controller tests.
 - `NeoLifeWorldStateBridge`: authenticated player position/form save and restore through the Supabase world-state client.
 - `NeoLifeWorldStateAutoSave`: periodic world-state save and best-effort save request when the app is backgrounded.
 - `NeoLifeCheckpoint`: trigger volume that saves the current player's region, position, form and checkpoint through the world-state bridge.
@@ -51,7 +51,7 @@ The tree is a manual Unity Editor assembly guide, not a committed Unity scene fi
 6. Create a circular joystick background Image with a child handle Image. Attach `NeoLifeVirtualJoystick` to the background and assign Background, Handle and MobileInput. Keep the background raycast target enabled.
 7. Create a transparent Image over the right half of the screen and attach `NeoLifeTouchCameraLook`. Assign the CameraFollow component. Keep this look area behind action buttons in the Canvas hierarchy so buttons receive pointer events first.
 8. Create UI buttons for Jump, Sprint, Fly Up and Fly Down. Add `NeoLifeMobileActionButton` to each and choose its Action Type in the Inspector. Jump is a tap; the other three are hold controls. Flight buttons only affect Dragon movement.
-9. Create Human, Snake and Dragon buttons and connect their OnClick events to `NeoLifeFormSwitcher.SelectHuman`, `SelectSnake` and `SelectDragon`. Assign the player controller and any available visual roots.
+9. Create Human, Snake and Dragon buttons and connect their OnClick events to `NeoLifeFormSwitcher.SelectHuman`, `SelectSnake` and `SelectDragon`. Assign the player controller and the Astra Human visual root. Once any visual root is assigned, a form with no matching root is intentionally blocked; add the Snake/Dragon assets before enabling those forms. If all three roots are left empty, the switcher permits logic-only greybox testing.
 10. Add a large Plane or mesh with a non-trigger collider under the spawn point. Add simple BoxColliders for building edges, stairs and obstacles. Gaussian splats are visual scenery and do not automatically provide CharacterController collision.
 11. Add a checkpoint object with a Collider set to Is Trigger. Attach `NeoLifeCheckpoint`, set its ID (for example `neo_city_spawn`), region ID (`neo_city`), World State Bridge and a child Transform as the respawn point.
 12. Add the backend clients and `NeoLifeWorldStateBridge`; assign the player root and controller. After successful login and after the correct region is loaded, call `LoadAfterLogin`. Checkpoint triggers call save automatically.
@@ -65,7 +65,7 @@ The tree is a manual Unity Editor assembly guide, not a committed Unity scene fi
 - The controller uses a conventional Unity CharacterController. It does not itself render Gaussian-splat assets or provide collision for the reconstructed scene.
 - Astra and Neo City are PINOC Gaussian-splat assets. Use the Viggle Splat Engine Unity package documented at https://viggle.ai/pinoc/app/plugin to render them.
 - Start with Astra's 16k performance tier on Android and profile before trying 32k. The Neo City SPZ scene has downAxis `-y`; do not treat it as a normal terrain mesh or NavMesh. Add a separate collision/navigation layer for gameplay.
-- The optional Snake/Dragon visual roots are placeholders until matching form assets are created/imported. The current PINOC library has Astra (Cat Elf Girl) only.
+- The optional Snake/Dragon visual roots are placeholders until matching form assets are created/imported. The current PINOC library has Astra (Cat Elf Girl) only. When at least one visual root is configured, the form switcher refuses a form whose corresponding visual root is missing; this prevents a model-less transformation. With all roots empty, form switching is logical-only for greybox testing.
 - PINOC motion library clips are skeleton-only GLBs. They need a compatible rig/retarget workflow; they are not character models.
 - Supabase save/load is source-code integration only. Configure the Auth provider and test a real signup/login before relying on it. Never place a service-role/secret key in the Unity client.
 - The scene hierarchy above is a manual setup plan. No Unity scene, prefab, APK or tested build has been generated in this repository.
@@ -82,6 +82,8 @@ The tree is a manual Unity Editor assembly guide, not a committed Unity scene fi
 - [ ] Test right-side camera drag without blocking action buttons.
 - [ ] Test Jump, Sprint and Dragon flight hold/release behavior.
 - [ ] Verify Animator parameters exactly match the documented names and that root motion is disabled.
+- [ ] Assign Astra as the Human visual root and confirm Snake/Dragon buttons are blocked until their visual assets are assigned.
+- [ ] Import/assign Snake and Dragon roots, then verify each button activates only its matching visual root.
 - [ ] Verify idle/walk/run/jump transitions on the actual Astra rig after splat-skeleton import.
 - [ ] Test the fall/death trigger and confirm Astra respawns above the ground.
 - [ ] Import Viggle Splat Engine and test Astra + Neo City on Android.
