@@ -53,8 +53,10 @@ namespace NeoLife.Homes
             SetStatus("Loading owned furniture...");
             inventoryClient.LoadCatalog(catalog =>
             {
+                catalog = catalog ?? Array.Empty<NeoLifeStoreItem>();
                 inventoryClient.LoadInventory(inventory =>
                 {
+                    inventory = inventory ?? Array.Empty<NeoLifeInventoryRecord>();
                     for (int i = listRoot.childCount - 1; i >= 0; i--) Destroy(listRoot.GetChild(i).gameObject);
                     int count = 0;
                     foreach (var item in catalog)
