@@ -102,8 +102,9 @@ namespace NeoLife.Homes
                 return;
             }
             Vector3 point = hit.point;
-            point.x = Mathf.Round(point.x / gridSize) * gridSize;
-            point.z = Mathf.Round(point.z / gridSize) * gridSize;
+            float safeGridSize = Mathf.Max(0.1f, gridSize);
+            point.x = Mathf.Round(point.x / safeGridSize) * safeGridSize;
+            point.z = Mathf.Round(point.z / safeGridSize) * safeGridSize;
             preview.transform.SetPositionAndRotation(point, Quaternion.Euler(0f, previewRotation, 0f));
             previewValid = true;
         }
