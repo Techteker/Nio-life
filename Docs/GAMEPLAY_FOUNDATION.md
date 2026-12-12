@@ -76,6 +76,31 @@ The tree is a manual Unity Editor assembly guide, not a committed Unity scene fi
 18. Set the player GameObject tag to `Player`. Add `NeoLifeNPCInteraction` to each NPC, assign the DialogueUI, set the NPC name and dialogue lines. Add an Interact mobile button and connect its OnClick to that NPC's `Interact()` method. Keyboard testing uses E. The player must be within the configured distance.
 
 
+
+## Quest & mission foundation
+
+Added quest scripts:
+- `NeoLifeQuestDefinition`: ScriptableObject quest data (ID, title, description, region, objective type/target, target count and display-only reward values).
+- `NeoLifeQuestManager`: accept quests, track objective progress, complete quests, emit `ProgressChanged` / `QuestCompleted` events and save prototype progress in PlayerPrefs.
+- `NeoLifeQuestObjectiveReporter`: trigger-based reporter for collectables, region gates, shops, fishing spots or NPCs. Enemy defeat code should call `NeoLifeQuestManager.ReportProgress` from its death event.
+- `NeoLifeQuestClient`: reads the Supabase quest catalog and current player's quest rows; writes accepted quest/progress state using the signed-in player's access token.
+
+### Quest setup in Unity
+1. Create one or more quest assets using **Create → NEO LIFE → Quest Definition**.
+2. Set a unique `questId` that matches a row in Supabase `quest_catalog` when syncing is enabled. Set objective type, exact objective target ID and target count.
+3. Add `NeoLifeQuestManager` to the Systems object. Add the quest assets to Quest Definitions. Assign `NeoLifeQuestClient` if Supabase progress sync is desired.
+4. Add `NeoLifeQuestClient` to the Backend object and assign the same Supabase config and Auth client used by the other backend scripts.
+5. Add `NeoLifeQuestObjectiveReporter` to a trigger collider, set its objective and target ID, and assign the manager. Ensure the player has the `Player` tag.
+6. For NPC interactions, shops, fishing and enemy defeats, call `ReportProgress(objectiveType, targetId, amount)` only after the gameplay action genuinely succeeds.
+7. Subscribe a Quest Journal UI to `ProgressChanged` and `QuestCompleted`; the UI can show active/completed objectives and reward previews. A dedicated finished journal UI is not included yet.
+
+### Current quest-system limits and security
+- Prototype progress is stored locally with PlayerPrefs. Supabase sync mirrors accepted/progress state, but local progress is not automatically reconciled with remote progress on login yet.
+- The current client does not grant coins, gems, XP, inventory items or wallet transactions. Reward numbers on quest assets/catalog are display-only.
+- The existing `player_quests` owner RLS policy limits rows to the signed-in owner, but the client can still modify its own progress/status. Never trust client-reported completion for valuable rewards. Before production, move objective validation and reward claiming into a server-side Edge Function/RPC with idempotency and authoritative checks; keep wallet writes server-side.
+- The current Supabase catalog has eight seed quests. Match ScriptableObject quest IDs to catalog IDs exactly when using the backend.
+- No Quest Journal screen, daily reset scheduler, weekly reset scheduler, server-side claim flow or Unity play-mode tests have been completed.
+
 ## Important integration limits
 - The controller uses a conventional Unity CharacterController. It does not itself render Gaussian-splat assets or provide collision for the reconstructed scene.
 - Astra and Neo City are PINOC Gaussian-splat assets. Use the Viggle Splat Engine Unity package documented at https://viggle.ai/pinoc/app/plugin to render them.
