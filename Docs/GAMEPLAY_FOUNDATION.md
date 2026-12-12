@@ -87,7 +87,9 @@ Added quest scripts:
 - `NeoLifeQuestRowUI`: reusable quest list row component.
 - `NeoLifeRecurringMissionScheduler`: deterministic daily/weekly mission rotation with UTC reset boundaries and per-period local progress.
 - `NeoLifeRecurringMissionUI`: daily/weekly mission cards with progress, reward previews, accept buttons and live reset countdowns.
-- `NeoLifeQuestClient`: reads the Supabase quest catalog and current player's quest rows; writes accepted quest/progress state using the signed-in player's access token.
+- `NeoLifeQuestClient`: reads the Supabase quest catalog and current player's quest rows; sends accept/progress/claim requests to authenticated Supabase Edge Functions.
+- `supabase/functions/quest-action/index.ts`: verifies the signed-in user and records quest acceptance/objective progress through a restricted server-side database function.
+- `supabase/functions/claim-quest-reward/index.ts`: verifies the signed-in user and requests an atomic, one-time coin/XP claim.
 
 ### Quest setup in Unity
 1. Create one or more quest assets using **Create → NEO LIFE → Quest Definition**.
@@ -97,8 +99,8 @@ Added quest scripts:
 5. Add `NeoLifeQuestObjectiveReporter` to a trigger collider, set its objective and target ID, and assign the manager. Ensure the player has the `Player` tag.
 6. For NPC interactions, shops, fishing and enemy defeats, call `ReportProgress(objectiveType, targetId, amount)` only after the gameplay action genuinely succeeds.
 7. Create a Quest Journal Canvas panel. Add a Scroll View and use its Content Transform as `List Content`. Create a row prefab with a Button and three legacy UI Text fields (title, summary, status); attach `NeoLifeQuestRowUI` and assign those fields.
-8. Add `NeoLifeQuestJournalUI` to a UI manager. Assign the Quest Manager, panel, Content Transform, row prefab, count/empty labels, detail labels and Accept button. Assign the All, Available, Active and Completed filter buttons. Connect a Journal icon/button OnClick to `Open()` and a close button to `Close()`.
-9. Keep the panel hidden at scene start. Use `Open()` to show it and refresh the current list. The journal displays reward previews only; its Accept button accepts a quest but does not claim rewards.
+8. Add `NeoLifeQuestJournalUI` to a UI manager. Assign the Quest Manager, panel, Content Transform, row prefab, count/empty labels, detail labels, Accept button, Claim button and claim feedback Text. Assign the All, Available, Active and Completed filter buttons. Connect a Journal icon/button OnClick to `Open()` and a close button to `Close()`.
+9. Keep the panel hidden at scene start. Use `Open()` to show it and refresh the current list. Completed quests show a Claim button; the server reads reward values from `quest_catalog`, updates the wallet/profile and records the claim in one database transaction. The client cannot choose the reward amount.
 
 ### Daily and weekly mission setup
 1. Create separate `NeoLifeQuestDefinition` assets for daily and weekly mission pools. Give every asset a unique `questId`, objective target, target count and reward preview.
@@ -107,8 +109,18 @@ Added quest scripts:
 4. On collectable/NPC/shop/fishing/region trigger objects, assign the recurring scheduler on `NeoLifeQuestObjectiveReporter`. It can report to both the regular quest manager and recurring scheduler.
 5. Daily periods reset at 00:00 UTC. Weekly periods reset Monday 00:00 UTC. Progress is stored separately for each mission and period in PlayerPrefs; a completed mission is not auto-claimed and rewards are not granted.
 
+### Server-side quest actions and reward claims
+- The database now restricts direct `anon`/`authenticated` writes to `player_quests`, `player_inventory`, `player_wallets`, `wallet_transactions` and `quest_catalog`. Quest and inventory client writes must go through server endpoints.
+- `quest_catalog` now contains `objective_type`, `objective_target_id` and `target_count` fields for the eight seeded quests. Keep these values aligned with the Unity Quest Definition assets.
+- `public.record_quest_action(...)` is executable only by `service_role`; it accepts a quest and records idempotent progress events. `public.claim_quest_reward(...)` is also executable only by `service_role`; it locks the quest row, reads reward values from the catalog, credits coins/XP, records the wallet transaction and marks the quest claimed atomically.
+- Edge Function source is in `supabase/functions/quest-action` and `supabase/functions/claim-quest-reward`. Deploy both functions with JWT verification enabled before testing the updated Unity client. They are committed to GitHub but have not been deployed to Supabase yet. Until deployment, quest accept/progress/claim requests will fail; do not re-enable direct table writes as a workaround.
+- The Edge Functions verify the caller's Supabase Auth JWT and use the server-only service role key. Never copy that key into Unity or GitHub secrets exposed to clients.
+- Progress events are deduplicated by a client-generated event UUID and checked against the server quest catalog, but the game client still reports gameplay events. This blocks direct table edits and repeated reuse of an event ID; it is not full anti-cheat against a modified client. Stronger anti-cheat requires authoritative server-side gameplay validation.
+- `player_inventory` is read-only to clients until a dedicated server-side item/equip endpoint is implemented.
+
 ### Current quest-system limits and security
-- Prototype progress is stored locally with PlayerPrefs. Supabase sync mirrors accepted/progress state, but local progress is not automatically reconciled with remote progress on login yet.
+- The regular Quest Manager still stores a local PlayerPrefs copy and does not yet hydrate/merge all remote quest state on login. Treat Supabase as the source of truth for reward claims.
+- Daily/weekly rotation currently selects one configured mission from each pool per period and stores progress locally in PlayerPrefs. It is prototype-only, not synced to Supabase, and device clock manipulation can affect rotation/reset.
 - The current client does not grant coins, gems, XP, inventory items or wallet transactions. Reward numbers on quest assets/catalog are display-only.
 - The existing `player_quests` owner RLS policy limits rows to the signed-in owner, but the client can still modify its own progress/status. Never trust client-reported completion for valuable rewards. Before production, move objective validation and reward claiming into a server-side Edge Function/RPC with idempotency and authoritative checks; keep wallet writes server-side.
 - The current Supabase catalog has eight seed quests. Match ScriptableObject quest IDs to catalog IDs exactly when using the backend.
