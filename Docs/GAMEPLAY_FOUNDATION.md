@@ -26,7 +26,7 @@ NeoCity_Playable
 │   ├── CollisionBuildings           (simple invisible/low-poly colliders)
 │   └── Checkpoints
 │       ├── NeoCity_SpawnCheckpoint  (trigger + NeoLifeCheckpoint)
-       └── CityFallRespawnZone      (trigger + NeoLifeRespawnZone)
+       └── CityFallRespawnZone       (trigger + NeoLifeRespawnZone)
 ├── Player
 │   ├── AstraVisual                  (Viggle Splat character renderer)
 │   └── CharacterController
