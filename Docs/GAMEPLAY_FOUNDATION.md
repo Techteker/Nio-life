@@ -4,7 +4,7 @@ This is the first playable-code foundation, not a finished game build.
 
 ## Included scripts
 - `NeoLifeThirdPersonController`: camera-relative movement, keyboard fallback, jump, sprint, gravity, and Human/Snake/Dragon movement profiles.
-- `NeoLifeCameraFollow`: third-person follow camera with desktop mouse orbit and mobile look-input support.
+- `NeoLifeCameraFollow`: third-person follow camera with desktop mouse orbit, mobile look-input support, and smooth Human/Snake/Dragon camera framing.
 - `NeoLifeMobileInput`: static bridge for movement, sprint and flight input.
 - `NeoLifeVirtualJoystick`: drag joystick with pointer tracking, clamped movement and automatic reset.
 - `NeoLifeTouchCameraLook`: touch-drag camera orbit input.
@@ -51,7 +51,8 @@ The tree is a manual Unity Editor assembly guide, not a committed Unity scene fi
 6. Create a circular joystick background Image with a child handle Image. Attach `NeoLifeVirtualJoystick` to the background and assign Background, Handle and MobileInput. Keep the background raycast target enabled.
 7. Create a transparent Image over the right half of the screen and attach `NeoLifeTouchCameraLook`. Assign the CameraFollow component. Keep this look area behind action buttons in the Canvas hierarchy so buttons receive pointer events first.
 8. Create UI buttons for Jump, Sprint, Fly Up and Fly Down. Add `NeoLifeMobileActionButton` to each and choose its Action Type in the Inspector. Jump is a tap; the other three are hold controls. Flight buttons only affect Dragon movement.
-9. Create Human, Snake and Dragon buttons and connect their OnClick events to `NeoLifeFormSwitcher.SelectHuman`, `SelectSnake` and `SelectDragon`. Assign the player controller and the Astra Human visual root. Once any visual root is assigned, a form with no matching root is intentionally blocked; add the Snake/Dragon assets before enabling those forms. If all three roots are left empty, the switcher permits logic-only greybox testing.
+9. Create Human, Snake and Dragon buttons and connect their OnClick events to `NeoLifeFormSwitcher.SelectHuman`, `SelectSnake` and `SelectDragon`. Assign the player controller, `NeoLifeCameraFollow`, and Astra Human visual root. Once any visual root is assigned, a form with no matching root is intentionally blocked; add the Snake/Dragon assets before enabling those forms. If all three roots are left empty, the switcher permits logic-only greybox testing.
+9a. On `NeoLifeCameraFollow`, tune the Human, Snake and Dragon camera offsets/look heights in the Inspector. Defaults are Human `(0, 3.2, -5.5)` / look height `1.25`, Snake `(0, 1.35, -3.2)` / `0.35`, and Dragon `(0, 5, -9)` / `2.2`. The camera eases between these profiles when `NeoLifeFormSwitcher` changes form.
 10. Add a large Plane or mesh with a non-trigger collider under the spawn point. Add simple BoxColliders for building edges, stairs and obstacles. Gaussian splats are visual scenery and do not automatically provide CharacterController collision.
 11. Add a checkpoint object with a Collider set to Is Trigger. Attach `NeoLifeCheckpoint`, set its ID (for example `neo_city_spawn`), region ID (`neo_city`), World State Bridge and a child Transform as the respawn point.
 12. Add the backend clients and `NeoLifeWorldStateBridge`; assign the player root and controller. After successful login and after the correct region is loaded, call `LoadAfterLogin`. Checkpoint triggers call save automatically.
@@ -83,6 +84,7 @@ The tree is a manual Unity Editor assembly guide, not a committed Unity scene fi
 - [ ] Test Jump, Sprint and Dragon flight hold/release behavior.
 - [ ] Verify Animator parameters exactly match the documented names and that root motion is disabled.
 - [ ] Assign Astra as the Human visual root and confirm Snake/Dragon buttons are blocked until their visual assets are assigned.
+- [ ] Verify camera framing eases between Human, Snake and Dragon profiles and tune offsets for the final models.
 - [ ] Import/assign Snake and Dragon roots, then verify each button activates only its matching visual root.
 - [ ] Verify idle/walk/run/jump transitions on the actual Astra rig after splat-skeleton import.
 - [ ] Test the fall/death trigger and confirm Astra respawns above the ground.
