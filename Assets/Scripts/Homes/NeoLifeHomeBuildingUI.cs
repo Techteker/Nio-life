@@ -33,7 +33,7 @@ namespace NeoLife.Homes
         public void Open()
         {
             gameObject.SetActive(true);
-            RefreshFurnitureList();
+            placementController.LoadHome(RefreshFurnitureList);
         }
 
         public void Close()
