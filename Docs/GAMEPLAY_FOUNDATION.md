@@ -12,6 +12,7 @@ This is the first playable-code foundation, not a finished game build.
 - `NeoLifeFormSwitcher`: UI-callable Human/Snake/Dragon switching with optional visual roots.
 - `NeoLifeWorldStateBridge`: authenticated player position/form save and restore through the Supabase world-state client.
 - `NeoLifeCheckpoint`: trigger volume that saves the current player's region, position, form and checkpoint through the world-state bridge.
+- `NeoLifeRespawnZone`: trigger volume that teleports the player to an assigned respawn point and saves the new state.
 
 ## Recommended first scene hierarchy
 
@@ -24,7 +25,8 @@ NeoCity_Playable
 │   ├── GameplayGround               (ordinary mesh + collider)
 │   ├── CollisionBuildings           (simple invisible/low-poly colliders)
 │   └── Checkpoints
-│       └── NeoCity_SpawnCheckpoint  (trigger + NeoLifeCheckpoint)
+│       ├── NeoCity_SpawnCheckpoint  (trigger + NeoLifeCheckpoint)
+       └── CityFallRespawnZone      (trigger + NeoLifeRespawnZone)
 ├── Player
 │   ├── AstraVisual                  (Viggle Splat character renderer)
 │   └── CharacterController
@@ -52,7 +54,9 @@ The tree is a manual Unity Editor assembly guide, not a committed Unity scene fi
 10. Add a large Plane or mesh with a non-trigger collider under the spawn point. Add simple BoxColliders for building edges, stairs and obstacles. Gaussian splats are visual scenery and do not automatically provide CharacterController collision.
 11. Add a checkpoint object with a Collider set to Is Trigger. Attach `NeoLifeCheckpoint`, set its ID (for example `neo_city_spawn`), region ID (`neo_city`), World State Bridge and a child Transform as the respawn point.
 12. Add the backend clients and `NeoLifeWorldStateBridge`; assign the player root and controller. After successful login and after the correct region is loaded, call `LoadAfterLogin`. Checkpoint triggers call save automatically.
-13. If using Animator, add parameters: Float `Speed`, Bool `IsGrounded`, Float `VerticalSpeed`, Int `Form`.
+13. Add a separate trigger volume below the playable ground for falls/death zones. Attach `NeoLifeRespawnZone`, assign a safe respawn Transform above the collision ground, and assign the World State Bridge. The zone teleports the player and requests a save. Do not place the respawn point inside the trigger volume.
+14. If using Animator, add parameters: Float `Speed`, Bool `IsGrounded`, Float `VerticalSpeed`, Int `Form`.
+
 
 ## Important integration limits
 - The controller uses a conventional Unity CharacterController. It does not itself render Gaussian-splat assets or provide collision for the reconstructed scene.
@@ -74,6 +78,7 @@ The tree is a manual Unity Editor assembly guide, not a committed Unity scene fi
 - [ ] Test joystick with one finger and verify pointer release resets movement.
 - [ ] Test right-side camera drag without blocking action buttons.
 - [ ] Test Jump, Sprint and Dragon flight hold/release behavior.
+- [ ] Test the fall/death trigger and confirm Astra respawns above the ground.
 - [ ] Import Viggle Splat Engine and test Astra + Neo City on Android.
 - [ ] Connect Supabase Auth, test signup/login, then verify save/load at a checkpoint.
 - [ ] Profile frame time, memory, thermal behavior and battery on the target phone.
