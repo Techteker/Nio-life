@@ -20,7 +20,7 @@
 4. Create a vehicle prefab with Rigidbody, four WheelColliders, visible wheel meshes and a body collider. Assign front wheels, driven wheels and all wheels to `NeoLifeVehicleDriveController`.
 5. Add `NeoLifeVehicleEnterExit`; assign driver seat and exit point transforms. Call `TryEnter(playerController)` from an interact prompt and `Exit()` from a mobile exit button.
 6. Connect mobile UI pointer-down/up to `SetThrottle(1/0)`, `SetSteering(-1..1)`, and `SetBrake(true/false)`. Reset controls on pointer-up.
-7. Add a garage UI that loads `player_vehicles`, lets the player activate/park a vehicle, and maps `vehicle_item_id` to a locally assigned prefab.
+7. Add `NeoLifeVehicleGarageController`, assign the garage client, player, spawn point and item-ID-to-prefab mappings. It loads the garage, registers purchased vehicles, activates/parks them, spawns the active prefab and forwards mobile driving inputs. A visual garage menu still needs to be built in the Unity scene.
 
 ## Current limitations
 - The two seeded vehicle catalog entries have empty `asset_key`; no vehicle meshes/prefabs exist in the repository yet.
