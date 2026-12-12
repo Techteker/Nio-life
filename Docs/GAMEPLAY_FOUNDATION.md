@@ -83,6 +83,8 @@ Added quest scripts:
 - `NeoLifeQuestDefinition`: ScriptableObject quest data (ID, title, description, region, objective type/target, target count and display-only reward values).
 - `NeoLifeQuestManager`: accept quests, track objective progress, complete quests, emit `ProgressChanged` / `QuestCompleted` events and save prototype progress in PlayerPrefs.
 - `NeoLifeQuestObjectiveReporter`: trigger-based reporter for collectables, region gates, shops, fishing spots or NPCs. Enemy defeat code should call `NeoLifeQuestManager.ReportProgress` from its death event.
+- `NeoLifeQuestJournalUI`: journal controller with All, Available, Active and Completed filters, quest details, progress and reward previews, and an Accept button.
+- `NeoLifeQuestRowUI`: reusable quest list row component.
 - `NeoLifeQuestClient`: reads the Supabase quest catalog and current player's quest rows; writes accepted quest/progress state using the signed-in player's access token.
 
 ### Quest setup in Unity
@@ -92,14 +94,17 @@ Added quest scripts:
 4. Add `NeoLifeQuestClient` to the Backend object and assign the same Supabase config and Auth client used by the other backend scripts.
 5. Add `NeoLifeQuestObjectiveReporter` to a trigger collider, set its objective and target ID, and assign the manager. Ensure the player has the `Player` tag.
 6. For NPC interactions, shops, fishing and enemy defeats, call `ReportProgress(objectiveType, targetId, amount)` only after the gameplay action genuinely succeeds.
-7. Subscribe a Quest Journal UI to `ProgressChanged` and `QuestCompleted`; the UI can show active/completed objectives and reward previews. A dedicated finished journal UI is not included yet.
+7. Create a Quest Journal Canvas panel. Add a Scroll View and use its Content Transform as `List Content`. Create a row prefab with a Button and three legacy UI Text fields (title, summary, status); attach `NeoLifeQuestRowUI` and assign those fields.
+8. Add `NeoLifeQuestJournalUI` to a UI manager. Assign the Quest Manager, panel, Content Transform, row prefab, count/empty labels, detail labels and Accept button. Assign the All, Available, Active and Completed filter buttons. Connect a Journal icon/button OnClick to `Open()` and a close button to `Close()`.
+9. Keep the panel hidden at scene start. Use `Open()` to show it and refresh the current list. The journal displays reward previews only; its Accept button accepts a quest but does not claim rewards.
 
 ### Current quest-system limits and security
 - Prototype progress is stored locally with PlayerPrefs. Supabase sync mirrors accepted/progress state, but local progress is not automatically reconciled with remote progress on login yet.
 - The current client does not grant coins, gems, XP, inventory items or wallet transactions. Reward numbers on quest assets/catalog are display-only.
 - The existing `player_quests` owner RLS policy limits rows to the signed-in owner, but the client can still modify its own progress/status. Never trust client-reported completion for valuable rewards. Before production, move objective validation and reward claiming into a server-side Edge Function/RPC with idempotency and authoritative checks; keep wallet writes server-side.
 - The current Supabase catalog has eight seed quests. Match ScriptableObject quest IDs to catalog IDs exactly when using the backend.
-- No Quest Journal screen, daily reset scheduler, weekly reset scheduler, server-side claim flow or Unity play-mode tests have been completed.
+- The Quest Journal is a reusable UI controller, not a finished committed Unity Canvas/prefab or art-designed screen. Assemble its panel, row prefab and references manually in Unity.
+- Daily reset scheduler, weekly reset scheduler, server-side claim flow and Unity play-mode tests have not been completed.
 
 ## Important integration limits
 - The controller uses a conventional Unity CharacterController. It does not itself render Gaussian-splat assets or provide collision for the reconstructed scene.
