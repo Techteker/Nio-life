@@ -39,3 +39,29 @@ All eight clips were taken from PINOC's free curated library; zero credits charg
 The repository contains third-person movement, mobile joystick input, camera follow, and Human/Snake/Dragon movement-mode switching. These scripts do not yet render the splat assets, implement the full open world, or prove animation playback/retargeting.
 
 Astra is the only PINOC character asset currently present. Snake and Dragon visual forms still need to be generated or supplied and then connected to the form switcher.
+
+
+## Animator Controller contract
+The gameplay controller writes these exact Animator parameters:
+- `Speed` (Float): zero for idle; increasing value for walk/run blend.
+- `IsGrounded` (Bool): CharacterController grounded state.
+- `VerticalSpeed` (Float): vertical movement speed.
+- `Form` (Int): 0 Human, 1 Snake, 2 Dragon.
+- `IsFlying` (Bool): true while Dragon form has vertical flight input.
+- `Jump` (Trigger): fired when a grounded Human jump starts.
+
+Set Animator **Apply Root Motion = Off**. The CharacterController is authoritative for position and movement; imported animation clips should be visual-only. Create transitions and blend trees in a Unity Animator Controller; this repository does not yet contain a generated .controller asset.
+
+## Suggested clip assignment
+| Gameplay state | PINOC clip |
+|---|---|
+| Idle | Standing Idle |
+| Walk | Walking |
+| Run | Running |
+| Human jump | Jump |
+| Snake crawl | Crawl Forward |
+| Swim | Swim Forward |
+| Spell cast action | Cast Spell Forward |
+| Greeting emote | Wave Hello |
+
+The eight exports are skeleton-only. Export each as `splat-skeleton-fbx`, import as Generic with Avatar Definition = No Avatar, and configure the splat rig as Generic using Viggle Splat Engine. Confirm bone mapping and facial-bone playback before building the final Animator Controller. Do not assume ordinary Humanoid retargeting will preserve Astra's face rig.
