@@ -4,13 +4,13 @@ using UnityEngine;
 namespace NeoLife.Player
 {
     /// <summary>
-    /// Keeps the selected gameplay form and its visual root in sync.
-    /// If any visual roots are configured, a form without a matching root is unavailable.
-    /// If no roots are configured, logical-only switching remains available for controller tests.
+    /// Keeps the selected gameplay form, visual root and camera framing in sync.
+    /// A form without an assigned visual is unavailable once any visual root is configured.
     /// </summary>
     public sealed class NeoLifeFormSwitcher : MonoBehaviour
     {
         [SerializeField] private NeoLifeThirdPersonController controller;
+        [SerializeField] private NeoLifeCameraFollow cameraFollow;
 
         [Header("Optional visual roots - assign imported Human, Snake and Dragon assets")]
         [SerializeField] private GameObject humanVisual;
@@ -26,29 +26,32 @@ namespace NeoLife.Player
         {
             if (controller == null)
                 controller = GetComponent<NeoLifeThirdPersonController>();
-
             if (controller == null)
                 controller = GetComponentInParent<NeoLifeThirdPersonController>();
-
             if (controller == null)
                 controller = FindObjectOfType<NeoLifeThirdPersonController>();
+
+            if (cameraFollow == null)
+                cameraFollow = FindObjectOfType<NeoLifeCameraFollow>();
         }
 
         private void Start()
         {
-            if (controller != null && HasAnyVisualRoot)
+            if (controller == null) return;
+
+            if (HasAnyVisualRoot)
                 ApplyVisual(controller.CurrentForm);
+
+            if (cameraFollow != null)
+                cameraFollow.SetForm(controller.CurrentForm);
         }
 
         public void SelectHuman() => SetForm(NeoLifeForm.Human);
         public void SelectSnake() => SetForm(NeoLifeForm.Snake);
         public void SelectDragon() => SetForm(NeoLifeForm.Dragon);
 
-        // Kept as a void method so existing Unity UI Button events remain compatible.
-        public void SetForm(NeoLifeForm form)
-        {
-            TrySetForm(form);
-        }
+        // Kept void for compatibility with Unity UI Button OnClick events.
+        public void SetForm(NeoLifeForm form) => TrySetForm(form);
 
         public bool TrySetForm(NeoLifeForm form)
         {
@@ -65,9 +68,6 @@ namespace NeoLife.Player
             }
 
             GameObject targetVisual = GetVisual(form);
-
-            // With at least one visual assigned, never enter a form whose model is missing.
-            // With no visual roots assigned, allow logic-only switching for greybox tests.
             if (HasAnyVisualRoot && targetVisual == null)
             {
                 if (warnedMissingVisual.Add(form))
@@ -79,6 +79,9 @@ namespace NeoLife.Player
 
             if (HasAnyVisualRoot)
                 ApplyVisual(form);
+
+            if (cameraFollow != null)
+                cameraFollow.SetForm(form);
 
             return true;
         }
