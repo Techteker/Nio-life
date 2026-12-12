@@ -11,6 +11,7 @@ namespace NeoLife.Player
     {
         [SerializeField] private NeoLifeThirdPersonController controller;
         [SerializeField] private NeoLifeCameraFollow cameraFollow;
+        [SerializeField] private NeoLifeTransformationFeedback transformationFeedback;
 
         [Header("Optional visual roots - assign imported Human, Snake and Dragon assets")]
         [SerializeField] private GameObject humanVisual;
@@ -67,6 +68,9 @@ namespace NeoLife.Player
                 return false;
             }
 
+            if (controller.CurrentForm == form)
+                return true;
+
             GameObject targetVisual = GetVisual(form);
             if (HasAnyVisualRoot && targetVisual == null)
             {
@@ -82,6 +86,9 @@ namespace NeoLife.Player
 
             if (cameraFollow != null)
                 cameraFollow.SetForm(form);
+
+            if (transformationFeedback != null)
+                transformationFeedback.TryPlay(form);
 
             return true;
         }
