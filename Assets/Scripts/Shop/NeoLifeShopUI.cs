@@ -79,6 +79,7 @@ namespace NeoLife.Shop
         public void ShowDecorations() => SetCategory("decoration");
         public void ShowTools() => SetCategory("tool");
         public void ShowCosmetics() => SetCategory("cosmetic");
+        public void ShowConsumables() => SetCategory("consumable");
 
         private void SetCategory(string category) { activeCategory = category; Rebuild(); }
 
