@@ -31,18 +31,19 @@ namespace NeoLife.Shop
             if (priceText != null)
                 priceText.text = item.price_coins + " coins  •  " + item.price_gems + " gems";
 
-            ConfigureButton(coinsButton, coinsButtonText, item.price_coins, "coins", item, client, canBuyAgain, onPurchased);
-            ConfigureButton(gemsButton, gemsButtonText, item.price_gems, "gems", item, client, canBuyAgain, onPurchased);
+            bool freeItem = item.price_coins == 0 && item.price_gems == 0;
+            ConfigureButton(coinsButton, coinsButtonText, item.price_coins, "coins", item, client, canBuyAgain, onPurchased, freeItem);
+            ConfigureButton(gemsButton, gemsButtonText, item.price_gems, "gems", item, client, canBuyAgain, onPurchased, false);
         }
 
         private void ConfigureButton(Button button, Text label, long price, string currency,
-            NeoLifeStoreItem item, NeoLifeShopClient client, bool canBuyAgain, Action onPurchased)
+            NeoLifeStoreItem item, NeoLifeShopClient client, bool canBuyAgain, Action onPurchased, bool allowFree)
         {
             if (button == null) return;
-            bool available = canBuyAgain && price > 0;
+            bool available = canBuyAgain && (price > 0 || allowFree);
             button.gameObject.SetActive(available);
             if (!available) return;
-            if (label != null) label.text = "Buy " + price + (currency == "coins" ? " Coins" : " Gems");
+            if (label != null) label.text = allowFree ? "Get Free" : "Buy " + price + (currency == "coins" ? " Coins" : " Gems");
             button.onClick.RemoveAllListeners();
             button.onClick.AddListener(() =>
             {
