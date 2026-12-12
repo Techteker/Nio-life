@@ -14,8 +14,9 @@ Never use a `service_role` key or secret key in Unity, Android, GitHub, or any p
 3. Set the project URL and paste the publishable key.
 4. Add `NeoLifeAuthClient` to a persistent `Backend` GameObject and assign the config asset.
 5. Add `NeoLifePlayerProfileClient` to the same object and assign config + auth references.
-6. Connect signup and login UI buttons to `SignUp(email,password,playerName)` and `SignIn(email,password)`.
-7. Subscribe to `SignedIn` and `AuthFailed` to update the UI.
+6. Add `NeoLifeWorldStateClient` to the same object and assign config + auth references.
+7. Connect signup and login UI buttons to `SignUp(email,password,playerName)` and `SignIn(email,password)`.
+8. Subscribe to `SignedIn` and `AuthFailed` to update the UI.
 
 ## Auth dashboard checks
 Open Authentication → Providers → Email.
@@ -29,8 +30,17 @@ A database trigger now runs after a new row is created in `auth.users`.
 - It creates one `player_profiles` row and one `player_settings` row for the new user.
 - It uses signup metadata `data.player_name` when supplied; otherwise it falls back to the email prefix and then `Player`.
 - The trigger function is stored in the non-exposed `private` schema, uses an empty search path, and is not executable by API roles.
-- Do not add a second client-side profile insert. The trigger owns initial profile creation.
+- Client roles cannot directly insert profile/settings rows; the trigger owns initial creation.
 - Existing accounts created before this trigger are not backfilled automatically.
+
+## World-state save/load
+`NeoLifeWorldStateClient` reads and upserts the signed-in player's `player_world_state` row.
+- It saves region ID, position (X/Y/Z), active form, checkpoint data, and update timestamp.
+- The client always takes `user_id` from the active Supabase session, not from gameplay input.
+- The table uses a primary key on `user_id`, an allowed-form constraint, and an ownership RLS policy.
+- Call `LoadMyWorldState` after login/region entry; call `SaveMyWorldState` at checkpoints and safe save points.
+- The client-side checks are convenience validation only. RLS and database constraints remain the security boundary.
+- This starter does not yet implement background autosave, conflict resolution, offline queueing, or retry/backoff.
 
 ## Important implementation notes
 - This is a REST-based starter integration, not a finished account system.
