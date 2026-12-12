@@ -9,7 +9,8 @@ This is the first playable-code foundation, not a finished game build.
 - `NeoLifeVirtualJoystick`: drag joystick with pointer tracking, clamped movement and automatic reset.
 - `NeoLifeTouchCameraLook`: touch-drag camera orbit input.
 - `NeoLifeMobileActionButton`: tap Jump and hold Sprint/Fly Up/Fly Down actions.
-- `NeoLifeFormSwitcher`: validates requested forms, synchronizes assigned visual roots, and blocks switching into a missing form asset once any visual root is configured. If no visual roots are assigned, logical-only switching remains available for greybox controller tests.
+- `NeoLifeFormSwitcher`: validates requested forms, synchronizes assigned visual roots and camera framing, and blocks switching into a missing form asset once any visual root is configured. It can invoke optional transformation feedback after a real form change. If no visual roots are assigned, logical-only switching remains available for greybox controller tests.
+- `NeoLifeTransformationFeedback`: optional per-form ParticleSystem and AudioClip playback with a configurable presentation cooldown. Gameplay form switching is not blocked by this VFX/SFX cooldown.
 - `NeoLifeWorldStateBridge`: authenticated player position/form save and restore through the Supabase world-state client.
 - `NeoLifeWorldStateAutoSave`: periodic world-state save and best-effort save request when the app is backgrounded.
 - `NeoLifeCheckpoint`: trigger volume that saves the current player's region, position, form and checkpoint through the world-state bridge.
@@ -52,6 +53,7 @@ The tree is a manual Unity Editor assembly guide, not a committed Unity scene fi
 7. Create a transparent Image over the right half of the screen and attach `NeoLifeTouchCameraLook`. Assign the CameraFollow component. Keep this look area behind action buttons in the Canvas hierarchy so buttons receive pointer events first.
 8. Create UI buttons for Jump, Sprint, Fly Up and Fly Down. Add `NeoLifeMobileActionButton` to each and choose its Action Type in the Inspector. Jump is a tap; the other three are hold controls. Flight buttons only affect Dragon movement.
 9. Create Human, Snake and Dragon buttons and connect their OnClick events to `NeoLifeFormSwitcher.SelectHuman`, `SelectSnake` and `SelectDragon`. Assign the player controller, `NeoLifeCameraFollow`, and Astra Human visual root. Once any visual root is assigned, a form with no matching root is intentionally blocked; add the Snake/Dragon assets before enabling those forms. If all three roots are left empty, the switcher permits logic-only greybox testing.
+9b. Add `NeoLifeTransformationFeedback` to a scene object and assign it to the switcher. Create separate optional ParticleSystem objects for Human, Snake and Dragon transformation effects; assign each system and its per-form AudioClip in the Inspector. Set the presentation cooldown (default 1.5 seconds). Leave references empty to disable that presentation channel. This script plays configured effects only; it does not create particle assets or animation clips.
 9a. On `NeoLifeCameraFollow`, tune the Human, Snake and Dragon camera offsets/look heights in the Inspector. Defaults are Human `(0, 3.2, -5.5)` / look height `1.25`, Snake `(0, 1.35, -3.2)` / `0.35`, and Dragon `(0, 5, -9)` / `2.2`. The camera eases between these profiles when `NeoLifeFormSwitcher` changes form.
 10. Add a large Plane or mesh with a non-trigger collider under the spawn point. Add simple BoxColliders for building edges, stairs and obstacles. Gaussian splats are visual scenery and do not automatically provide CharacterController collision.
 11. Add a checkpoint object with a Collider set to Is Trigger. Attach `NeoLifeCheckpoint`, set its ID (for example `neo_city_spawn`), region ID (`neo_city`), World State Bridge and a child Transform as the respawn point.
@@ -84,6 +86,7 @@ The tree is a manual Unity Editor assembly guide, not a committed Unity scene fi
 - [ ] Test Jump, Sprint and Dragon flight hold/release behavior.
 - [ ] Verify Animator parameters exactly match the documented names and that root motion is disabled.
 - [ ] Assign Astra as the Human visual root and confirm Snake/Dragon buttons are blocked until their visual assets are assigned.
+- [ ] Assign optional per-form transformation ParticleSystems and AudioClips; verify effects play once per actual form change and the feedback cooldown does not block gameplay switching.
 - [ ] Verify camera framing eases between Human, Snake and Dragon profiles and tune offsets for the final models.
 - [ ] Import/assign Snake and Dragon roots, then verify each button activates only its matching visual root.
 - [ ] Verify idle/walk/run/jump transitions on the actual Astra rig after splat-skeleton import.
