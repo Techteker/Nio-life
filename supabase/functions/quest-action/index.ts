@@ -42,7 +42,7 @@ Deno.serve(async (req: Request) => {
   const eventId = typeof body.eventId === "string" ? body.eventId : null;
   const objectiveType = typeof body.objectiveType === "string" ? body.objectiveType : null;
   const targetId = typeof body.targetId === "string" ? body.targetId : null;
-  const amount = Number.isInteger(body.amount) ? Number(body.amount) : 1;
+  const amount = typeof body.amount === "number" && Number.isInteger(body.amount) ? body.amount : 1;
 
   if (action === "progress") {
     if (!eventId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(eventId))
