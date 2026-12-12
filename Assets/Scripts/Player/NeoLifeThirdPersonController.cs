@@ -19,6 +19,13 @@ namespace NeoLife.Player
         [SerializeField] private float gravity = -22f;
         [SerializeField] private float flyVerticalSpeed = 5f;
 
+        private static readonly int SpeedHash = Animator.StringToHash("Speed");
+        private static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
+        private static readonly int VerticalSpeedHash = Animator.StringToHash("VerticalSpeed");
+        private static readonly int FormHash = Animator.StringToHash("Form");
+        private static readonly int IsFlyingHash = Animator.StringToHash("IsFlying");
+        private static readonly int JumpHash = Animator.StringToHash("Jump");
+
         private CharacterController controller;
         private Vector3 verticalVelocity;
         private Vector2 moveInput;
@@ -31,6 +38,7 @@ namespace NeoLife.Player
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
+            if (animator != null) animator.applyRootMotion = false;
             if (cameraTransform == null && Camera.main != null)
                 cameraTransform = Camera.main.transform;
         }
@@ -87,7 +95,10 @@ namespace NeoLife.Player
             {
                 if (controller.isGrounded && verticalVelocity.y < 0f) verticalVelocity.y = -2f;
                 if (jumpQueued && controller.isGrounded && CurrentForm == NeoLifeForm.Human)
+                {
                     verticalVelocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
+                    if (animator != null) animator.SetTrigger(JumpHash);
+                }
                 verticalVelocity.y += gravity * Time.deltaTime;
             }
 
@@ -98,10 +109,11 @@ namespace NeoLife.Player
         private void UpdateAnimator()
         {
             if (animator == null) return;
-            animator.SetFloat("Speed", moveInput.magnitude * (sprintHeld ? 1.5f : 1f), 0.12f, Time.deltaTime);
-            animator.SetBool("IsGrounded", controller.isGrounded);
-            animator.SetFloat("VerticalSpeed", verticalVelocity.y);
-            animator.SetInteger("Form", (int)CurrentForm);
+            animator.SetFloat(SpeedHash, moveInput.magnitude * (sprintHeld ? 1.5f : 1f), 0.12f, Time.deltaTime);
+            animator.SetBool(IsGroundedHash, controller.isGrounded);
+            animator.SetFloat(VerticalSpeedHash, verticalVelocity.y);
+            animator.SetInteger(FormHash, (int)CurrentForm);
+            animator.SetBool(IsFlyingHash, CurrentForm == NeoLifeForm.Dragon && Mathf.Abs(flyInput) > 0.05f);
         }
 
         public void SetMoveInput(Vector2 value) => moveInput = Vector2.ClampMagnitude(value, 1f);
@@ -130,6 +142,7 @@ namespace NeoLife.Player
         {
             CurrentForm = form;
             verticalVelocity = Vector3.zero;
+            if (animator != null) animator.SetInteger(FormHash, (int)CurrentForm);
             if (form == NeoLifeForm.Snake)
             {
                 controller.height = 0.8f;
