@@ -32,9 +32,14 @@ namespace NeoLife.Backend
                     return;
                 }
 
-                playerRoot.position = new Vector3(state.position_x, state.position_y, state.position_z);
+                Vector3 savedPosition = new Vector3(state.position_x, state.position_y, state.position_z);
                 if (Enum.TryParse(state.active_form, true, out NeoLifeForm form))
                     playerController.SetForm(form);
+
+                // Reset CharacterController collision state during position restoration.
+                playerController.TeleportTo(savedPosition, playerController.transform.rotation);
+                if (playerRoot != playerController.transform)
+                    playerRoot.position = savedPosition;
                 onLoaded?.Invoke();
             }, onError);
         }
