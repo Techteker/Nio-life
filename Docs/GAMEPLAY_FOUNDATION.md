@@ -19,6 +19,7 @@ This is the first playable-code foundation, not a finished game build.
 - `NeoLifeNPCBrain`: NavMeshAgent patrol behaviour with optional work/home destinations driven by the world clock.
 - `NeoLifeNPCInteraction`: keyboard E and mobile-button interaction when the player is within range.
 - `NeoLifeDialogueUI`: reusable multi-line dialogue panel with Next/Close behaviour.
+- `NeoLifeInventoryClient`, `NeoLifeItemPickup` and `NeoLifeInventoryPanel`: server-backed inventory reads/actions, world pickup triggers and reusable inventory UI.
 
 ## Recommended first scene hierarchy
 
@@ -116,7 +117,7 @@ Added quest scripts:
 - Edge Function source is in `supabase/functions/quest-action` and `supabase/functions/claim-quest-reward`. Deploy both functions with JWT verification enabled before testing the updated Unity client. They are committed to GitHub but have not been deployed to Supabase yet. Until deployment, quest accept/progress/claim requests will fail; do not re-enable direct table writes as a workaround.
 - The Edge Functions verify the caller's Supabase Auth JWT and use the server-only service role key. Never copy that key into Unity or GitHub secrets exposed to clients.
 - Progress events are deduplicated by a client-generated event UUID and checked against the server quest catalog, but the game client still reports gameplay events. This blocks direct table edits and repeated reuse of an event ID; it is not full anti-cheat against a modified client. Stronger anti-cheat requires authoritative server-side gameplay validation.
-- `player_inventory` is read-only to clients until a dedicated server-side item/equip endpoint is implemented.
+- `player_inventory` remains read-only to clients. Inventory mutations now use the `inventory-action` Edge Function and the service-role-only `record_inventory_action(...)` database function.
 
 ### Current quest-system limits and security
 - The regular Quest Manager keeps a local PlayerPrefs copy and does not yet hydrate/merge all remote quest state on login. Supabase is authoritative for reward claims.
@@ -126,8 +127,9 @@ Added quest scripts:
 - Progress event IDs are deduplicated and objective type/target/count are checked against the server catalog. However, the Unity client still reports gameplay events; a modified client can forge events. This is not complete anti-cheat. Stronger protection needs authoritative gameplay validation and server-side event telemetry.
 - Edge Function source is in `supabase/functions/quest-action` and `supabase/functions/claim-quest-reward`. Both must be deployed with JWT verification enabled before testing the updated Unity client. They are committed to GitHub but have not been deployed to Supabase yet. Until deployment, quest accept/progress/claim requests will fail; do not re-enable direct table writes as a workaround.
 - The Edge Functions verify the caller's Supabase Auth JWT and use the server-only service role key. Never copy that key into Unity or any public client.
-- `player_inventory` is read-only to clients until a dedicated server-side item/equip endpoint is implemented.
+- `player_inventory` remains read-only to clients. Inventory mutations now use the `inventory-action` Edge Function and the service-role-only `record_inventory_action(...)` database function.
 - The Quest Journal is a reusable UI controller, not a finished committed Unity Canvas/prefab or art-designed screen. Assign the new Claim button and feedback Text in the Inspector.
+- Inventory source and setup notes are documented in `Docs/INVENTORY_SYSTEM.md`. The `inventory-action` Edge Function is committed but not deployed.
 - No Unity compile, play-mode, real signup, or live Edge Function integration test has been completed.
 
 ## Important integration limits
