@@ -58,7 +58,7 @@ namespace NeoLife.Quests
             foreach (var definition in questDefinitions)
             {
                 if (definition == null || definition.objective != objective ||
-                    !string.Equals(definition.objectiveTargetId, targetId, StringComparison.OrdinalIgnoreCase))
+                    !MatchesTarget(definition.objectiveTargetId, targetId))
                     continue;
 
                 if (!progressById.TryGetValue(definition.questId, out var state) ||
@@ -114,6 +114,13 @@ namespace NeoLife.Quests
                     if (state.accepted && !state.completed) count++;
                 return count;
             }
+        }
+
+        private bool MatchesTarget(string configuredTarget, string actualTarget)
+        {
+            if (string.Equals(configuredTarget, actualTarget, StringComparison.OrdinalIgnoreCase)) return true;
+            return configuredTarget == "any_collectible" || configuredTarget == "any_shop" ||
+                configuredTarget == "any_fish" || configuredTarget == "any_region";
         }
 
         private NeoLifeQuestDefinition FindDefinition(string questId)
