@@ -15,6 +15,10 @@ This is the first playable-code foundation, not a finished game build.
 - `NeoLifeWorldStateAutoSave`: periodic world-state save and best-effort save request when the app is backgrounded.
 - `NeoLifeCheckpoint`: trigger volume that saves the current player's region, position, form and checkpoint through the world-state bridge.
 - `NeoLifeRespawnZone`: trigger volume that teleports the player to an assigned respawn point and saves the new state.
+- `NeoLifeWorldClock`: lightweight session clock that advances game time and exposes the current hour.
+- `NeoLifeNPCBrain`: NavMeshAgent patrol behaviour with optional work/home destinations driven by the world clock.
+- `NeoLifeNPCInteraction`: keyboard E and mobile-button interaction when the player is within range.
+- `NeoLifeDialogueUI`: reusable multi-line dialogue panel with Next/Close behaviour.
 
 ## Recommended first scene hierarchy
 
@@ -33,7 +37,12 @@ NeoCity_Playable
 │   ├── AstraVisual                  (Viggle Splat character renderer)
 │   └── CharacterController
 ├── Main Camera                      (NeoLifeCameraFollow)
+├── NPCs
+│   ├── Resident_A (NavMeshAgent + NeoLifeNPCBrain + NeoLifeNPCInteraction)
+│   └── Resident_B (NavMeshAgent + NeoLifeNPCBrain + NeoLifeNPCInteraction)
 ├── Systems
+│   ├── WorldClock (NeoLifeWorldClock)
+│   ├── DialogueUI (NeoLifeDialogueUI)
 │   ├── MobileInput                  (NeoLifeMobileInput)
 │   ├── Backend                      (Auth + WorldState clients)
 │   └── WorldStateBridge             (NeoLifeWorldStateBridge)
@@ -62,6 +71,9 @@ The tree is a manual Unity Editor assembly guide, not a committed Unity scene fi
 13. Add a separate trigger volume below the playable ground for falls/death zones. Attach `NeoLifeRespawnZone`, assign a safe respawn Transform above the collision ground, and assign the World State Bridge. The zone teleports the player and requests a save. Do not place the respawn point inside the trigger volume.
 14. Add an Animator to Astra's visual root and assign it to the player controller. Add parameters: Float `Speed`, Bool `IsGrounded`, Float `VerticalSpeed`, Int `Form`, Bool `IsFlying`, Trigger `Jump`. Root Motion is disabled because the CharacterController owns movement.
 15. Create an Animator Controller with Idle as the default state. Add locomotion transitions driven by `Speed` (Idle below 0.1, Walk at 0.1+, Run at a higher threshold), a Jump transition driven by `Jump`, and a landing transition when `IsGrounded` becomes true. Add a Dragon flight state driven by `IsFlying`; use `Form` to branch between Human, Snake and Dragon state sub-state machines.
+16. Bake a NavMesh for the walkable Neo City ground (Unity AI Navigation package may be required). Add a NavMeshAgent to each NPC, attach `NeoLifeNPCBrain`, and assign patrol point Transforms. For daily routines, assign the WorldClock, Work Point and Home Point. NPCs pause patrol while a valid schedule destination is active.
+17. Create a dialogue Canvas panel with two legacy UI Text elements (speaker and line) and a Button. Attach `NeoLifeDialogueUI` to a manager object and assign its references. Keep the panel initially inactive.
+18. Set the player GameObject tag to `Player`. Add `NeoLifeNPCInteraction` to each NPC, assign the DialogueUI, set the NPC name and dialogue lines. Add an Interact mobile button and connect its OnClick to that NPC's `Interact()` method. Keyboard testing uses E. The player must be within the configured distance.
 
 
 ## Important integration limits
@@ -74,6 +86,7 @@ The tree is a manual Unity Editor assembly guide, not a committed Unity scene fi
 - The scene hierarchy above is a manual setup plan. No Unity scene, prefab, APK or tested build has been generated in this repository.
 
 ## Controls
+- NPC interaction: approach an NPC and press E; on mobile use the configured Interact button.
 - Desktop: WASD / arrow keys, Space to jump, Left Shift to sprint, E/Q to fly up/down in Dragon form, right mouse button to orbit camera.
 - Mobile: left-side virtual joystick; drag the right-side look area to orbit; tap Jump; hold Sprint or Dragon Fly Up/Down.
 
@@ -91,6 +104,9 @@ The tree is a manual Unity Editor assembly guide, not a committed Unity scene fi
 - [ ] Import/assign Snake and Dragon roots, then verify each button activates only its matching visual root.
 - [ ] Verify idle/walk/run/jump transitions on the actual Astra rig after splat-skeleton import.
 - [ ] Test the fall/death trigger and confirm Astra respawns above the ground.
+- [ ] Bake the Neo City NavMesh and confirm NPC agents remain on the NavMesh while patrolling.
+- [ ] Verify NPC work/home schedule changes as the world clock crosses the configured hours.
+- [ ] Test NPC dialogue using E and the mobile Interact button; verify Next and Close work.
 - [ ] Import Viggle Splat Engine and test Astra + Neo City on Android.
 - [ ] Connect Supabase Auth, test signup/login, then verify save/load at a checkpoint.
 - [ ] Profile frame time, memory, thermal behavior and battery on the target phone.
