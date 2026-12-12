@@ -7,6 +7,7 @@ namespace NeoLife.Quests
     public sealed class NeoLifeQuestObjectiveReporter : MonoBehaviour
     {
         [SerializeField] private NeoLifeQuestManager questManager;
+        [SerializeField] private NeoLifeRecurringMissionScheduler recurringScheduler;
         [SerializeField] private NeoLifeQuestObjective objective = NeoLifeQuestObjective.CollectItem;
         [SerializeField] private string targetId = "flower_glow";
         [SerializeField, Min(1)] private int amount = 1;
@@ -15,14 +16,15 @@ namespace NeoLife.Quests
 
         private void OnTriggerEnter(Collider other)
         {
-            if (reported || !other.CompareTag("Player") || questManager == null) return;
+            if (reported || !other.CompareTag("Player") || (questManager == null && recurringScheduler == null)) return;
             Report();
         }
 
         public void Report()
         {
-            if (reported || questManager == null) return;
-            questManager.ReportProgress(objective, targetId, amount);
+            if (reported || (questManager == null && recurringScheduler == null)) return;
+            questManager?.ReportProgress(objective, targetId, amount);
+            recurringScheduler?.ReportProgress(objective, targetId, amount);
             if (oneTime) reported = true;
         }
     }
