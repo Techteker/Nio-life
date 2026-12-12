@@ -46,7 +46,7 @@ namespace NeoLife.Backend
                 var wrapped = "{\"items\":" + req.downloadHandler.text + "}";
                 var parsed = JsonUtility.FromJson<ProfileArray>(wrapped);
                 if (parsed.items != null && parsed.items.Length > 0) onSuccess?.Invoke(parsed.items[0]);
-                else onError?.Invoke("No player profile found. Create a profile row after signup using a trusted onboarding flow.");
+                else onError?.Invoke("No player profile found. Confirm signup completed and the database trigger ran.");
             }
         }
 
