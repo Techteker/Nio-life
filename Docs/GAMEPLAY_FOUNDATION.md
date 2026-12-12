@@ -11,6 +11,33 @@ This is the first playable-code foundation, not a finished game build.
 - `NeoLifeMobileActionButton`: tap Jump and hold Sprint/Fly Up/Fly Down actions.
 - `NeoLifeFormSwitcher`: UI-callable Human/Snake/Dragon switching with optional visual roots.
 - `NeoLifeWorldStateBridge`: authenticated player position/form save and restore through the Supabase world-state client.
+- `NeoLifeCheckpoint`: trigger volume that saves the current player's region, position, form and checkpoint through the world-state bridge.
+
+## Recommended first scene hierarchy
+
+Create a Unity scene named `NeoCity_Playable` with this starter hierarchy:
+
+```text
+NeoCity_Playable
+├── World
+│   ├── NeoCity_GaussianSplat        (Viggle Splat renderer)
+│   ├── GameplayGround               (ordinary mesh + collider)
+│   ├── CollisionBuildings           (simple invisible/low-poly colliders)
+│   └── Checkpoints
+│       └── NeoCity_SpawnCheckpoint  (trigger + NeoLifeCheckpoint)
+├── Player
+│   ├── AstraVisual                  (Viggle Splat character renderer)
+│   └── CharacterController
+├── Main Camera                      (NeoLifeCameraFollow)
+├── Systems
+│   ├── MobileInput                  (NeoLifeMobileInput)
+│   ├── Backend                      (Auth + WorldState clients)
+│   └── WorldStateBridge             (NeoLifeWorldStateBridge)
+├── Canvas                           (joystick, look area, action/form buttons)
+└── EventSystem
+```
+
+The tree is a manual Unity Editor assembly guide, not a committed Unity scene file.
 
 ## Unity setup
 1. Create a Unity 6 3D (URP) project with Android Build Support installed. Enable the legacy Input Manager or Active Input Handling = Both because the current desktop fallback reads `Input.GetAxis`, `Input.GetKey` and `Input.GetButtonDown`.
@@ -22,7 +49,10 @@ This is the first playable-code foundation, not a finished game build.
 7. Create a transparent Image over the right half of the screen and attach `NeoLifeTouchCameraLook`. Assign the CameraFollow component. Keep this look area behind action buttons in the Canvas hierarchy so buttons receive pointer events first.
 8. Create UI buttons for Jump, Sprint, Fly Up and Fly Down. Add `NeoLifeMobileActionButton` to each and choose its Action Type in the Inspector. Jump is a tap; the other three are hold controls. Flight buttons only affect Dragon movement.
 9. Create Human, Snake and Dragon buttons and connect their OnClick events to `NeoLifeFormSwitcher.SelectHuman`, `SelectSnake` and `SelectDragon`. Assign the player controller and any available visual roots.
-10. If using Animator, add parameters: Float `Speed`, Bool `IsGrounded`, Float `VerticalSpeed`, Int `Form`.
+10. Add a large Plane or mesh with a non-trigger collider under the spawn point. Add simple BoxColliders for building edges, stairs and obstacles. Gaussian splats are visual scenery and do not automatically provide CharacterController collision.
+11. Add a checkpoint object with a Collider set to Is Trigger. Attach `NeoLifeCheckpoint`, set its ID (for example `neo_city_spawn`), region ID (`neo_city`), World State Bridge and a child Transform as the respawn point.
+12. Add the backend clients and `NeoLifeWorldStateBridge`; assign the player root and controller. After successful login and after the correct region is loaded, call `LoadAfterLogin`. Checkpoint triggers call save automatically.
+13. If using Animator, add parameters: Float `Speed`, Bool `IsGrounded`, Float `VerticalSpeed`, Int `Form`.
 
 ## Important integration limits
 - The controller uses a conventional Unity CharacterController. It does not itself render Gaussian-splat assets or provide collision for the reconstructed scene.
@@ -31,12 +61,14 @@ This is the first playable-code foundation, not a finished game build.
 - The optional Snake/Dragon visual roots are placeholders until matching form assets are created/imported. The current PINOC library has Astra (Cat Elf Girl) only.
 - PINOC motion library clips are skeleton-only GLBs. They need a compatible rig/retarget workflow; they are not character models.
 - Supabase save/load is source-code integration only. Configure the Auth provider and test a real signup/login before relying on it. Never place a service-role/secret key in the Unity client.
+- The scene hierarchy above is a manual setup plan. No Unity scene, prefab, APK or tested build has been generated in this repository.
 
 ## Controls
 - Desktop: WASD / arrow keys, Space to jump, Left Shift to sprint, E/Q to fly up/down in Dragon form, right mouse button to orbit camera.
 - Mobile: left-side virtual joystick; drag the right-side look area to orbit; tap Jump; hold Sprint or Dragon Fly Up/Down.
 
 ## Test checklist
+- [ ] Assemble `NeoCity_Playable` in Unity Editor.
 - [ ] Compile all scripts in Unity 6 and resolve any package/API compatibility issues.
 - [ ] Verify CharacterController capsule dimensions and ground collision.
 - [ ] Test joystick with one finger and verify pointer release resets movement.
