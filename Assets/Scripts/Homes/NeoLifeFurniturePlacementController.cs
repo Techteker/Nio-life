@@ -44,7 +44,7 @@ namespace NeoLife.Homes
             if (buildCamera == null) buildCamera = Camera.main;
         }
 
-        public void LoadHome()
+        public void LoadHome(Action onReady = null)
         {
             if (homeClient == null || inventoryClient == null) { Debug.LogWarning("[NEO LIFE Home] Assign backend clients."); return; }
             inventoryClient.LoadCatalog(items =>
@@ -63,6 +63,7 @@ namespace NeoLife.Homes
                             homeName = home.home_name;
                             foreach (var placement in layout.placements) SpawnPlaced(placement);
                         }
+                        onReady?.Invoke();
                     }, Debug.LogWarning);
                 }, Debug.LogWarning);
             }, Debug.LogWarning);
