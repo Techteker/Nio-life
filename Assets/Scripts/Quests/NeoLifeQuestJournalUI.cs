@@ -27,6 +27,8 @@ namespace NeoLife.Quests
         [SerializeField] private Text detailRewards;
         [SerializeField] private Text detailStatus;
         [SerializeField] private Button acceptButton;
+        [SerializeField] private Button claimButton;
+        [SerializeField] private Text claimFeedbackText;
 
         [Header("Filter buttons")]
         [SerializeField] private Button allButton;
@@ -154,6 +156,29 @@ namespace NeoLife.Quests
                         Refresh();
                 });
             }
+
+            if (claimButton != null)
+            {
+                claimButton.onClick.RemoveAllListeners();
+                claimButton.gameObject.SetActive(completed && (progress == null || !progress.claimed));
+                claimButton.interactable = completed && (progress == null || !progress.claimed);
+                claimButton.onClick.AddListener(() =>
+                {
+                    SetText(claimFeedbackText, "Claiming reward...");
+                    claimButton.interactable = false;
+                    questManager.ClaimReward(definition.questId,
+                        () =>
+                        {
+                            SetText(claimFeedbackText, "Reward added to your wallet!");
+                            Refresh();
+                        },
+                        error =>
+                        {
+                            SetText(claimFeedbackText, "Claim failed: " + error);
+                            claimButton.interactable = true;
+                        });
+                });
+            }
         }
 
         private bool MatchesFilter(NeoLifeQuestProgress progress)
@@ -228,6 +253,8 @@ namespace NeoLife.Quests
             SetText(detailRewards, "");
             SetText(detailStatus, "");
             if (acceptButton != null) acceptButton.gameObject.SetActive(false);
+            if (claimButton != null) claimButton.gameObject.SetActive(false);
+            SetText(claimFeedbackText, "");
         }
 
         private void SetText(Text target, string value)
