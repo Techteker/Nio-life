@@ -53,6 +53,21 @@ namespace NeoLife.Inventory
 
         public void Close() => gameObject.SetActive(false);
 
+        public void ShowAll() { SetCategory("all"); }
+        public void ShowOutfits() { SetCategory("outfit"); }
+        public void ShowPets() { SetCategory("pet"); }
+        public void ShowVehicles() { SetCategory("vehicle"); }
+        public void ShowFurniture() { SetCategory("furniture"); }
+        public void ShowDecorations() { SetCategory("decoration"); }
+        public void ShowTools() { SetCategory("tool"); }
+        public void ShowCosmetics() { SetCategory("cosmetic"); }
+
+        private void SetCategory(string category)
+        {
+            activeCategory = category;
+            Rebuild();
+        }
+
         public void Refresh()
         {
             if (client == null) { SetStatus("Inventory client is not assigned."); return; }
@@ -77,6 +92,7 @@ namespace NeoLife.Inventory
             {
                 var item = Array.Find(catalog, x => x.id == record.item_id);
                 if (item == null) continue;
+                if (activeCategory != "all" && item.item_type != activeCategory) continue;
                 var row = Instantiate(rowPrefab, rowsRoot);
                 row.Bind(item, record, client, Refresh);
             }
