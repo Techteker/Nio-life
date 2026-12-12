@@ -11,6 +11,7 @@ This is the first playable-code foundation, not a finished game build.
 - `NeoLifeMobileActionButton`: tap Jump and hold Sprint/Fly Up/Fly Down actions.
 - `NeoLifeFormSwitcher`: UI-callable Human/Snake/Dragon switching with optional visual roots.
 - `NeoLifeWorldStateBridge`: authenticated player position/form save and restore through the Supabase world-state client.
+- `NeoLifeWorldStateAutoSave`: periodic world-state save and best-effort save request when the app is backgrounded.
 - `NeoLifeCheckpoint`: trigger volume that saves the current player's region, position, form and checkpoint through the world-state bridge.
 - `NeoLifeRespawnZone`: trigger volume that teleports the player to an assigned respawn point and saves the new state.
 
@@ -54,6 +55,7 @@ The tree is a manual Unity Editor assembly guide, not a committed Unity scene fi
 10. Add a large Plane or mesh with a non-trigger collider under the spawn point. Add simple BoxColliders for building edges, stairs and obstacles. Gaussian splats are visual scenery and do not automatically provide CharacterController collision.
 11. Add a checkpoint object with a Collider set to Is Trigger. Attach `NeoLifeCheckpoint`, set its ID (for example `neo_city_spawn`), region ID (`neo_city`), World State Bridge and a child Transform as the respawn point.
 12. Add the backend clients and `NeoLifeWorldStateBridge`; assign the player root and controller. After successful login and after the correct region is loaded, call `LoadAfterLogin`. Checkpoint triggers call save automatically.
+12a. Add `NeoLifeWorldStateAutoSave` to the same backend/gameplay manager and assign the bridge. Default autosave interval is 60 seconds. Background saves are best-effort and must be tested on Android.
 13. Add a separate trigger volume below the playable ground for falls/death zones. Attach `NeoLifeRespawnZone`, assign a safe respawn Transform above the collision ground, and assign the World State Bridge. The zone teleports the player and requests a save. Do not place the respawn point inside the trigger volume.
 14. If using Animator, add parameters: Float `Speed`, Bool `IsGrounded`, Float `VerticalSpeed`, Int `Form`.
 
