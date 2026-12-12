@@ -15,8 +15,10 @@ Never use a `service_role` key or secret key in Unity, Android, GitHub, or any p
 4. Add `NeoLifeAuthClient` to a persistent `Backend` GameObject and assign the config asset.
 5. Add `NeoLifePlayerProfileClient` to the same object and assign config + auth references.
 6. Add `NeoLifeWorldStateClient` to the same object and assign config + auth references.
-7. Connect signup and login UI buttons to `SignUp(email,password,playerName)` and `SignIn(email,password)`.
-8. Subscribe to `SignedIn` and `AuthFailed` to update the UI.
+7. Add `NeoLifeWorldStateBridge` to a gameplay manager; assign the world-state client, player root Transform, and `NeoLifeThirdPersonController`.
+8. Set the region ID to match `world_regions.id` exactly (the starter default is `neo_city`).
+9. Connect signup and login UI buttons to `SignUp(email,password,playerName)` and `SignIn(email,password)`.
+10. Subscribe to `SignedIn` and `AuthFailed` to update the UI.
 
 ## Auth dashboard checks
 Open Authentication → Providers → Email.
@@ -38,9 +40,11 @@ A database trigger now runs after a new row is created in `auth.users`.
 - It saves region ID, position (X/Y/Z), active form, checkpoint data, and update timestamp.
 - The client always takes `user_id` from the active Supabase session, not from gameplay input.
 - The table uses a primary key on `user_id`, an allowed-form constraint, and an ownership RLS policy.
-- Call `LoadMyWorldState` after login/region entry; call `SaveMyWorldState` at checkpoints and safe save points.
+- Call `NeoLifeWorldStateBridge.LoadAfterLogin` after login and after the correct saved region has loaded.
+- Call `SaveCurrentState` at safe save points and `SaveAtCheckpoint(checkpointId, spawnTransform)` from checkpoint triggers.
+- The bridge restores player position and human/snake/dragon form only when the saved region matches the currently loaded region. A region streaming/scene loader must load other regions first.
 - The client-side checks are convenience validation only. RLS and database constraints remain the security boundary.
-- This starter does not yet implement background autosave, conflict resolution, offline queueing, or retry/backoff.
+- This starter does not yet implement background autosave, conflict resolution, offline queueing, or retry/backoff. Add these only after the first playable save/load test.
 
 ## Important implementation notes
 - This is a REST-based starter integration, not a finished account system.
