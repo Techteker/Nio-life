@@ -119,15 +119,16 @@ Added quest scripts:
 - `player_inventory` is read-only to clients until a dedicated server-side item/equip endpoint is implemented.
 
 ### Current quest-system limits and security
-- The regular Quest Manager still stores a local PlayerPrefs copy and does not yet hydrate/merge all remote quest state on login. Treat Supabase as the source of truth for reward claims.
-- Daily/weekly rotation currently selects one configured mission from each pool per period and stores progress locally in PlayerPrefs. It is prototype-only, not synced to Supabase, and device clock manipulation can affect rotation/reset.
-- The current client does not grant coins, gems, XP, inventory items or wallet transactions. Reward numbers on quest assets/catalog are display-only.
-- The existing `player_quests` owner RLS policy limits rows to the signed-in owner, but the client can still modify its own progress/status. Never trust client-reported completion for valuable rewards. Before production, move objective validation and reward claiming into a server-side Edge Function/RPC with idempotency and authoritative checks; keep wallet writes server-side.
-- The current Supabase catalog has eight seed quests. Match ScriptableObject quest IDs to catalog IDs exactly when using the backend.
-- The Quest Journal is a reusable UI controller, not a finished committed Unity Canvas/prefab or art-designed screen. Assemble its panel, row prefab and references manually in Unity.
-- Daily/weekly rotation currently selects one configured mission from each pool per period and stores progress locally in PlayerPrefs. It is prototype-only, not synced to Supabase, and device clock manipulation can affect rotation/reset.
-- Production daily/weekly resets must be driven by trusted server time and server-side mission state. Add an Edge Function/RPC before enabling valuable rewards or cross-device progress.
-- Server-side claim flow and Unity play-mode tests have not been completed.
+- The regular Quest Manager keeps a local PlayerPrefs copy and does not yet hydrate/merge all remote quest state on login. Supabase is authoritative for reward claims.
+- Daily/weekly rotation is still a local prototype: it selects one mission from each configured pool, stores progress in PlayerPrefs and uses the device UTC clock. It is not synced to Supabase and is not suitable for valuable rewards yet.
+- The client never writes wallet balances, wallet transactions, XP or inventory. Reward values shown in Unity assets are previews; the claim Edge Function reads authoritative values from `quest_catalog`.
+- Direct client writes to `player_quests`, `player_inventory`, `player_wallets`, `wallet_transactions` and `quest_catalog` have been revoked. Quest and inventory mutations must use server endpoints.
+- Progress event IDs are deduplicated and objective type/target/count are checked against the server catalog. However, the Unity client still reports gameplay events; a modified client can forge events. This is not complete anti-cheat. Stronger protection needs authoritative gameplay validation and server-side event telemetry.
+- Edge Function source is in `supabase/functions/quest-action` and `supabase/functions/claim-quest-reward`. Both must be deployed with JWT verification enabled before testing the updated Unity client. They are committed to GitHub but have not been deployed to Supabase yet. Until deployment, quest accept/progress/claim requests will fail; do not re-enable direct table writes as a workaround.
+- The Edge Functions verify the caller's Supabase Auth JWT and use the server-only service role key. Never copy that key into Unity or any public client.
+- `player_inventory` is read-only to clients until a dedicated server-side item/equip endpoint is implemented.
+- The Quest Journal is a reusable UI controller, not a finished committed Unity Canvas/prefab or art-designed screen. Assign the new Claim button and feedback Text in the Inspector.
+- No Unity compile, play-mode, real signup, or live Edge Function integration test has been completed.
 
 ## Important integration limits
 - The controller uses a conventional Unity CharacterController. It does not itself render Gaussian-splat assets or provide collision for the reconstructed scene.
