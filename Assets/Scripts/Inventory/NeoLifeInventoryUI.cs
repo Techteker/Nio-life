@@ -43,6 +43,7 @@ namespace NeoLife.Inventory
         [SerializeField] private Text statusText;
         private NeoLifeStoreItem[] catalog = Array.Empty<NeoLifeStoreItem>();
         private NeoLifeInventoryRecord[] inventory = Array.Empty<NeoLifeInventoryRecord>();
+        private string activeCategory = "all";
 
         public void Open()
         {
