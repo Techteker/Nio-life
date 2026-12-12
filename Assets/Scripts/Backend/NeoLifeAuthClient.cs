@@ -28,10 +28,24 @@ namespace NeoLife.Backend
         public event Action<string> AuthFailed;
 
         [Serializable] private class Credentials { public string email; public string password; }
+        [Serializable] private class SignupMetadata { public string player_name; }
+        [Serializable] private class SignupCredentials
+        {
+            public string email;
+            public string password;
+            public SignupMetadata data;
+        }
 
+        // Existing overload: profile name falls back to the email prefix in the database trigger.
         public void SignUp(string email, string password)
         {
             StartCoroutine(AuthRequest("signup", email, password, false));
+        }
+
+        // Preferred overload: pass the name entered on the signup screen.
+        public void SignUp(string email, string password, string playerName)
+        {
+            StartCoroutine(AuthRequest("signup", email, password, false, playerName));
         }
 
         public void SignIn(string email, string password)
@@ -45,10 +59,25 @@ namespace NeoLife.Backend
             StartCoroutine(SignOutRoutine());
         }
 
-        private IEnumerator AuthRequest(string endpoint, string email, string password, bool expectsSession)
+        private IEnumerator AuthRequest(string endpoint, string email, string password, bool expectsSession, string playerName = null)
         {
             if (!ValidateConfig()) yield break;
-            var body = JsonUtility.ToJson(new Credentials { email = email.Trim(), password = password });
+
+            string body;
+            if (endpoint == "signup" && !string.IsNullOrWhiteSpace(playerName))
+            {
+                body = JsonUtility.ToJson(new SignupCredentials
+                {
+                    email = email.Trim(),
+                    password = password,
+                    data = new SignupMetadata { player_name = playerName.Trim() }
+                });
+            }
+            else
+            {
+                body = JsonUtility.ToJson(new Credentials { email = email.Trim(), password = password });
+            }
+
             using (var req = new UnityWebRequest(config.projectUrl.TrimEnd('/') + "/auth/v1/" + endpoint, "POST"))
             {
                 req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
@@ -76,7 +105,7 @@ namespace NeoLife.Backend
                 }
                 else
                 {
-                    Debug.Log("Signup request accepted. If email confirmation is enabled, verify your email before login.");
+                    Debug.Log("Signup request accepted. The database creates the player profile automatically. If email confirmation is enabled, verify your email before login.");
                 }
             }
         }
