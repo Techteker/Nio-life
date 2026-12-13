@@ -230,3 +230,27 @@ Added scripts:
 - No ticket/fare payment, check-in queue, flight timetable, runway traffic control, airport interior, aircraft model, cabin animation, or multiplayer synchronization.
 - Airport and route waypoint geometry must be authored in Unity; this code does not create an airport scene or destination world automatically.
 - No Unity Editor compile, Play Mode, Android test, APK build or deployment has been performed.
+
+
+## Water transport & marina prototype
+
+Added scripts:
+- `NeoLifeWatercraftController`: Rigidbody-based arcade boat/speedboat movement, forward/reverse thrust, steering torque, configurable buoyancy points and water-surface height.
+- `NeoLifeWatercraftEnterExit`: player boarding/exit, driver seat, renderer/controller toggling and optional existing vehicle-camera integration. Exposes `SetThrottle(float)` and `SetSteering(float)` for UI controls.
+- `NeoLifeWatercraftDock`: marina/dock metadata, boarding point and connected-dock gizmos.
+- `NeoLifeWatercraftDockInteraction`: dock proximity interaction and indexed boat boarding through `BoardWatercraft(int)`.
+
+### Unity setup
+1. Create a boat or speedboat GameObject with a Rigidbody and visible model. Add `NeoLifeWatercraftController` and `NeoLifeWatercraftEnterExit`.
+2. Add 4–6 child buoyancy-point Transforms around the hull (front/back and left/right). Assign them to Buoyancy Points. Set Water Surface Y to the world-space water height; tune buoyancy force and water drag in Play Mode.
+3. Add a child driver-seat Transform and a safe exit-point Transform on the dock side. Assign both to `NeoLifeWatercraftEnterExit`.
+4. Create a `NeoLifeWatercraftDock` at each marina/pier. Assign a boarding point and optional connected docks.
+5. Add `NeoLifeWatercraftDockInteraction` to the dock interaction object. Assign player, dock, dialogue UI and available watercraft array. Connect Interact to `Interact()` and boat selection buttons to `BoardWatercraft(int)` with the corresponding array index.
+6. Create mobile accelerate/reverse buttons using Pointer Down/Up events or a small UI bridge that calls `SetThrottle(1)` / `SetThrottle(0)`; steering controls should call `SetSteering(-1)`, `SetSteering(1)` and reset to `SetSteering(0)` on release. A UI bridge can call these methods through the watercraft enter/exit component.
+7. Ensure the Rigidbody hull starts partially below the configured water surface and the buoyancy points are inside the hull. Use a separate water visual/trigger volume; the water mesh itself is not a physics buoyancy system.
+
+### Prototype limitations
+- Arcade Rigidbody boat handling, not a realistic hydrodynamics or sailing simulator; no sail/wind system, waves, water current, damage, fuel, multiplayer or persistent dock parking.
+- Buoyancy is a simple point-force approximation against a flat configured water height; it does not sample animated waves.
+- No boat 3D models, marina scene, water shader or prefab assets were created by these scripts.
+- No Unity Editor compile, Play Mode, Android test, APK build or deployment has been performed.
