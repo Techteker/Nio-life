@@ -11,6 +11,7 @@ namespace NeoLife.Progression
         [TextArea(2, 4)] public string description;
         public int requiredLevel = 1;
         public int pointCost = 1;
+        public string unlocksAbilityId;
 
         [Header("Bonuses")]
         public float strengthBonus;
