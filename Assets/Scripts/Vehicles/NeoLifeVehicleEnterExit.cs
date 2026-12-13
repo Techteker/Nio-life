@@ -14,9 +14,9 @@ namespace NeoLife.Vehicles
         private NeoLifeThirdPersonController currentPlayer;
         private CharacterController playerCollider;
         private Renderer[] playerRenderers;
+        private bool playerControllerWasEnabled;
 
         public bool HasDriver => currentPlayer != null;
-
         private void Awake() => drive = GetComponent<NeoLifeVehicleDriveController>();
 
         public bool TryEnter(NeoLifeThirdPersonController player)
@@ -26,8 +26,10 @@ namespace NeoLife.Vehicles
             currentPlayer = player;
             playerCollider = player.GetComponent<CharacterController>();
             playerRenderers = player.GetComponentsInChildren<Renderer>(true);
+            playerControllerWasEnabled = player.enabled;
+            player.enabled = false;
             if (playerCollider != null) playerCollider.enabled = false;
-            foreach (var renderer in playerRenderers) renderer.enabled = false;
+            foreach (var renderer in playerRenderers) if (renderer != null) renderer.enabled = false;
             player.transform.SetParent(driverSeat != null ? driverSeat : transform, false);
             player.transform.localPosition = Vector3.zero;
             player.transform.localRotation = Quaternion.identity;
@@ -46,6 +48,7 @@ namespace NeoLife.Vehicles
             if (playerCollider != null) playerCollider.enabled = true;
             if (playerRenderers != null)
                 foreach (var renderer in playerRenderers) if (renderer != null) renderer.enabled = true;
+            currentPlayer.enabled = playerControllerWasEnabled;
             currentPlayer = null;
         }
     }
