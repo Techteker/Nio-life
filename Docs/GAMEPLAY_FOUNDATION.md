@@ -207,3 +207,26 @@ Added quest scripts:
 - The prototype boards one player while the train is stopped at the selected origin and disembarks them when the train reaches the chosen destination.
 - Train movement is Transform-based and follows manually placed waypoints. This is not a wheel/rail physics simulation. Use a train visual prefab with a separate root and passenger seat transform.
 - Limitations: one train, one passenger, one fixed route, no ticket inventory/fare charging, no timetable persistence, no signals/platform safety, no multiplayer synchronization and no automatic route UI. No Supabase wallet changes are made by this local prototype.
+
+
+## Airport & flight system prototype
+
+Added scripts:
+- `NeoLifeAirportTerminal`: airport ID/name, boarding point and its index on the flight route.
+- `NeoLifeFlightRoute`: ordered 3D waypoint path with optional looping and Scene-view gizmos.
+- `NeoLifeFlightService`: one aircraft follows the configured 3D path, waits at airport waypoints, boards one player and disembarks at the selected destination.
+- `NeoLifeAirportInteraction`: proximity interaction and destination-button hook through `RequestFlightToAirport(int)`.
+
+### Unity setup
+1. Create an aircraft root with a visible aircraft model and assign it to `NeoLifeFlightService`. Add a child seat Transform inside the cabin.
+2. Create a `NeoLifeFlightRoute` object. Add ordered waypoint Transforms for airport gate/taxi, runway, takeoff climb, cruise altitude, approach and destination taxi. The route should visit each airport's configured waypoint index in the same order as the route array.
+3. Add one `NeoLifeAirportTerminal` at each destination. Assign its boarding point and route waypoint index. The boarding point should be a safe player exit position near the terminal gate.
+4. Assign the aircraft, passenger seat, route and airport array to `NeoLifeFlightService`. Set cruise speed, airport dwell and arrival distance. Keep the route looping for scheduled return flights.
+5. Add `NeoLifeAirportInteraction` to each airport interaction object. Assign the player, matching airport, shared flight service and dialogue UI. Connect the mobile Interact button to `Interact()`.
+6. Create destination buttons and connect each button to `RequestFlightToAirport(int)`, passing the matching airport array index (0-based). Only the aircraft's current airport can board passengers.
+
+### Prototype limitations
+- One aircraft and one passenger; transform-based waypoint movement, not realistic aerodynamics or physics flight.
+- No ticket/fare payment, check-in queue, flight timetable, runway traffic control, airport interior, aircraft model, cabin animation, or multiplayer synchronization.
+- Airport and route waypoint geometry must be authored in Unity; this code does not create an airport scene or destination world automatically.
+- No Unity Editor compile, Play Mode, Android test, APK build or deployment has been performed.
