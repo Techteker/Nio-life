@@ -65,3 +65,24 @@
 - These systems are source foundations and manual Unity scene setup instructions. They have not been compiled or play-tested in Unity or on Android.
 - Traffic uses simple Rigidbody waypoint steering, not full traffic rules: no traffic lights, lane changing, overtaking, pedestrian crossings, parking search or traffic persistence.
 - Parking bays update the existing server garage active/parked status only; they do not store coordinates or bay IDs.
+
+
+## Traffic lights and pedestrian crossings
+
+### Traffic signal
+- Add `NeoLifeTrafficSignalController` to a signal root object. Assign optional red, yellow and green lamp Renderers; use separate lamp materials/objects.
+- Set green, yellow and red durations. Automatic cycle order is Green → Yellow → Red → Green. Disable Run Automatic Cycle to control it through `SetState(SignalState)`.
+- Add a BoxCollider and `NeoLifeTrafficSignalStopLine` at the stop line before the intersection. Keep the collider non-trigger and assign the signal controller.
+- Traffic AI detects the stop-line collider in its forward sphere cast. Red and yellow stop traffic; green lets traffic proceed. Put the stop-line collider on a layer included in the traffic AI Obstacle Mask.
+- Use a separate signal and stop line per approach/lane group. Do not share one stop line across conflicting directions unless all those lanes should receive the same signal.
+
+### Pedestrian crossing
+- Create a trigger volume spanning the marked zebra crossing and add `NeoLifePedestrianCrossingZone`.
+- Assign the Pedestrian tag to pedestrian NPC colliders. The Player tag is also counted by default; disable Treat Player As Pedestrian if the player should not pause traffic.
+- Include the crossing trigger's layer in the traffic AI Pedestrian Mask. The AI slows to a stop while an occupant is inside the crossing volume.
+- Ensure pedestrian colliders actually enter and exit the trigger. If a pedestrian is disabled or destroyed while inside, its collider may not send OnTriggerExit; clear/disable the crossing zone when resetting the scene.
+
+### Safety and tuning
+- Traffic AI currently treats yellow as stop (conservative behaviour).
+- Signals and crossings are local Unity scene state; no Supabase data is required.
+- This is a simple prototype controller, not a certified road traffic simulation. Add yield rules, signal coordination, pedestrian pathfinding and intersection reservation before dense traffic.
