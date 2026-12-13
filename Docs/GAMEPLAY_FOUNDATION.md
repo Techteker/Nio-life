@@ -184,3 +184,14 @@ Added quest scripts:
 - Add `NeoLifeBusStopInteraction` and assign the bus stop, player and optional dialogue bridge.
 - Connect the mobile Interact button to `Interact()`. The interaction currently displays the stop name and route availability message.
 - This is only a world marker and interaction foundation. It does not yet spawn a bus, sell tickets, show a route picker or teleport the player. Do not present it as a working public-transport system.
+
+
+## Public bus shuttle prototype
+- Add `NeoLifePublicBusService` to a scene manager and assign the bus root Transform, passenger seat Transform and an ordered array of at least two `NeoLifeBusStop` objects.
+- Place the bus root at or near one route stop. On Play, the service snaps it to the nearest stop, then follows the stop list in a loop at the configured speed and waits at each stop for the dwell duration.
+- Add `NeoLifeBusStopInteraction` to each stop object. Assign the same bus service, the Player Transform and the existing DialogueUI.
+- Connect a mobile Interact button to the stop's `Interact()` method. When the bus is stopped at that exact stop, show the destination prompt.
+- Create one destination button per route stop (except the current stop) and connect each button to `RequestRideToStop(int)`, passing the destination's index in the bus service Route Stops array.
+- The service boards one player only when the bus is stopped at their origin. The player is hidden and parented to the passenger seat while riding, then restored at the selected destination.
+- Bus route movement currently uses Transform movement on a flat plane. Use a dedicated visual/vehicle prefab and simple collider setup; this is a prototype shuttle, not road-physics driving.
+- Limitations: one bus, one passenger, fixed loop route, no tickets/fares, no queue, no traffic-signal integration, no saved transit state, no multiplayer sync and no route-selection screen generated automatically. Destination buttons must be wired manually in the Unity Inspector.
