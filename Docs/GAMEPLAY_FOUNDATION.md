@@ -277,3 +277,24 @@ Added scripts:
 - Fish coin value is metadata only; catching does not award wallet currency. Do not treat client-side PlayerPrefs collection as secure or cross-device progress.
 - Fishing spots are trigger volumes. Configure the player's collider/tag and trigger layers so OnTriggerEnter/Exit events are delivered.
 - No Unity Editor compile, Play Mode, Android test, APK build or deployment has been performed.
+
+
+## Underwater swimming & sea-life prototype
+
+Added scripts:
+- `NeoLifeUnderwaterController`: switches from the existing third-person land controller to 3D CharacterController swimming while submerged; reads the existing mobile movement joystick, exposes vertical swim methods and drains/replenishes oxygen.
+- `NeoLifeUnderwaterZone`: trigger volume that enters/exits underwater mode and reads the configured water-surface height.
+- `NeoLifeSeaCreatureSwimAI`: lightweight bounded waypoint-like swimming for fish and other sea-creature prefabs.
+
+### Unity setup
+1. Add `NeoLifeUnderwaterController` to the Player object that already has `CharacterController` and `NeoLifeThirdPersonController`. Assign both controller references and the gameplay camera Transform.
+2. Create a water volume with a Collider set to Is Trigger. Attach `NeoLifeUnderwaterZone`; assign a water-surface Transform or use the zone Transform Y as the surface height. Ensure the volume encloses the underwater swimming area but ends at the water surface.
+3. Create Up and Down UI buttons. Use EventTrigger Pointer Down to call `SwimUp()` / `SwimDown()`, and Pointer Up to call `StopVerticalSwim()`. The existing movement joystick drives horizontal/forward swimming.
+4. Connect On Oxygen Changed to a UI Slider (0–1) and On Status Changed to a text label. Tune max oxygen and drain/recovery rates in the Inspector.
+5. For sea life, add `NeoLifeSeaCreatureSwimAI` to a fish/turtle/dolphin prefab, assign a center Transform and set swim radius/speed. Duplicate prefabs with different values to make a small reef population.
+
+### Prototype limitations
+- Sea-creature AI is simple random bounded swimming, not schooling, predator/prey, collision avoidance or interaction. No fish/shark/dolphin/turtle 3D assets, coral meshes, underwater post-processing, bubbles, sound or aquarium scene were created.
+- Oxygen depletion warns the player and automatically biases swimming upward; it does not yet apply health damage or trigger a respawn system.
+- The underwater trigger assumes the player enters and exits one water volume at a time. Overlapping water volumes need a shared volume manager before use.
+- No Unity Editor compile, Play Mode, Android test, APK build or deployment has been performed.
