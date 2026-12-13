@@ -20,6 +20,7 @@ namespace NeoLife.World
         private int destinationStationIndex = -1;
         private float dwellRemaining;
         private bool serviceRunning;
+        private bool movingToWaypoint;
         private NeoLifeThirdPersonController passenger;
         private CharacterController passengerCollider;
         private Renderer[] passengerRenderers;
@@ -57,15 +58,19 @@ namespace NeoLife.World
                 return;
             }
 
-            waypointIndex++;
-            if (waypointIndex >= route.WaypointCount)
+            if (!movingToWaypoint)
             {
-                if (!route.Loops)
+                waypointIndex++;
+                if (waypointIndex >= route.WaypointCount)
                 {
-                    serviceRunning = false;
-                    return;
+                    if (!route.Loops)
+                    {
+                        serviceRunning = false;
+                        return;
+                    }
+                    waypointIndex = 0;
                 }
-                waypointIndex = 0;
+                movingToWaypoint = true;
             }
 
             Transform target = route.GetWaypoint(waypointIndex);
@@ -76,6 +81,7 @@ namespace NeoLife.World
             if (flat.magnitude <= waypointArrivalDistance)
             {
                 trainRoot.SetPositionAndRotation(target.position, target.rotation);
+                movingToWaypoint = false;
                 int stationIndex = FindStationByWaypoint(waypointIndex);
                 if (stationIndex >= 0)
                 {
