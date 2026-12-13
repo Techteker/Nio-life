@@ -18,6 +18,7 @@ namespace NeoLife.Combat
 
         private float nextAttackTime;
         private bool dead;
+        private NeoLifeStealthState targetStealth;
 
         private void Awake()
         {
@@ -28,6 +29,7 @@ namespace NeoLife.Combat
             }
             if (target != null && targetVitals == null)
                 targetVitals = target.GetComponentInParent<NeoLifeCombatVitals>();
+            if (target != null) targetStealth = target.GetComponentInParent<NeoLifeStealthState>();
         }
 
         private void Update()
@@ -36,7 +38,8 @@ namespace NeoLife.Combat
             Vector3 delta = target.position - transform.position;
             delta.y = 0f;
             float distance = delta.magnitude;
-            if (distance > detectionRange) return;
+            float effectiveDetection = detectionRange * (targetStealth != null ? targetStealth.DetectionMultiplier : 1f);
+            if (distance > effectiveDetection) return;
 
             if (delta.sqrMagnitude > 0.001f)
             {
