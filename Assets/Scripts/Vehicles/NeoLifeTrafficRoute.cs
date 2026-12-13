@@ -18,6 +18,20 @@ namespace NeoLife.Vehicles
             return waypoints[safeIndex];
         }
 
+        public int GetClosestWaypointIndex(Vector3 position)
+        {
+            if (waypoints == null || waypoints.Length == 0) return 0;
+            int bestIndex = 0;
+            float bestDistance = float.MaxValue;
+            for (int i = 0; i < waypoints.Length; i++)
+            {
+                if (waypoints[i] == null) continue;
+                float distance = (waypoints[i].position - position).sqrMagnitude;
+                if (distance < bestDistance) { bestDistance = distance; bestIndex = i; }
+            }
+            return bestIndex;
+        }
+
         private void OnDrawGizmos()
         {
             if (waypoints == null || waypoints.Length == 0) return;
