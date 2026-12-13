@@ -32,6 +32,7 @@ namespace NeoLife.Player
         private bool jumpQueued;
         private bool sprintHeld;
         private float flyInput;
+        private float abilitySpeedMultiplier = 1f;
 
         public NeoLifeForm CurrentForm { get; private set; } = NeoLifeForm.Human;
 
@@ -85,7 +86,7 @@ namespace NeoLife.Player
                 transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSharpness * Time.deltaTime);
             }
 
-            Vector3 motion = desired * speed;
+            Vector3 motion = desired * speed * abilitySpeedMultiplier;
             if (CurrentForm == NeoLifeForm.Dragon)
             {
                 verticalVelocity.y = flyInput * flyVerticalSpeed;
@@ -120,6 +121,7 @@ namespace NeoLife.Player
         public void QueueJump() => jumpQueued = true;
         public void SetSprint(bool held) => sprintHeld = held;
         public void SetFly(float value) => flyInput = Mathf.Clamp(value, -1f, 1f);
+        public void SetAbilitySpeedMultiplier(float value) => abilitySpeedMultiplier = Mathf.Clamp(value, 1f, 3f);
 
         // Safe CharacterController teleport for checkpoint respawn and save restoration.
         public void TeleportTo(Vector3 position, Quaternion rotation)
@@ -136,6 +138,7 @@ namespace NeoLife.Player
             jumpQueued = false;
             sprintHeld = false;
             flyInput = 0f;
+            abilitySpeedMultiplier = 1f;
         }
 
         public void SetForm(NeoLifeForm form)
