@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace NeoLife.Combat
 {
-    [RequireComponent(typeof(Collider))]
+    [RequireComponent(typeof(Collider), typeof(Rigidbody))]
     public sealed class NeoLifeMagicProjectile : MonoBehaviour
     {
         [SerializeField, Min(0.1f)] private float speed = 16f;
@@ -10,6 +10,13 @@ namespace NeoLife.Combat
         [SerializeField, Min(0f)] private float damage = 24f;
         private GameObject owner;
         private Vector3 direction;
+
+        private void Awake()
+        {
+            var body = GetComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.useGravity = false;
+        }
 
         public void Launch(GameObject source, Vector3 travelDirection, float damageAmount)
         {
