@@ -19,6 +19,7 @@ This is the first playable-code foundation, not a finished game build.
 - `NeoLifeNPCBrain`: NavMeshAgent patrol behaviour with optional work/home destinations driven by the world clock.
 - `NeoLifeNPCInteraction`: keyboard E and mobile-button interaction when the player is within range.
 - `NeoLifeDialogueUI`: reusable multi-line dialogue panel with Next/Close behaviour.
+- `NeoLifeNPCRelationship`: local NPC affinity prototype with relationship tiers, once-per-day conversation affinity, configurable gift preferences and affinity change events. The caller must verify gift ownership through the inventory/backend layer first; this component does not grant items or rewards.
 - `NeoLifeShopClient` and `NeoLifeShopPanel`: authenticated store catalog, wallet and inventory reads, coin/gem purchases, free-item claims and category-filtered shop UI.
 - `NeoLifeShopItemRowUI`: reusable shop row with owned state and Buy Coins / Buy Gems actions.
 - `NeoLifeInventoryClient`, `NeoLifeItemPickup` and `NeoLifeInventoryPanel`: server-backed inventory reads/actions, world pickup triggers and reusable inventory UI.
@@ -431,3 +432,8 @@ Added:
 - The current UI is a functional legacy-Text/Slider adapter, not a finished visual profile/achievement gallery. Badge artwork, card layout, locked-state styling, level-up animation and notification presentation must be created in Unity.
 - No coins, gems, XP or inventory rewards are granted by achievements in this prototype. Valuable rewards must be issued through a server-authoritative backend.
 - No Unity Editor compile, Play Mode, Android test, APK build or deployment has been performed.
+
+
+## NPC relationship prototype
+
+Attach `NeoLifeNPCRelationship` to each resident NPC and assign a unique stable `npcId`. Configure gift item IDs and affinity changes in the Inspector. After a conversation completes, call `RecordConversation(true)` once for that NPC/day; reset the daily flag from the game's day-change event with `ResetDailyConversationFlag()`. Only call `TryGiveGift(itemId, true)` after the inventory/backend layer confirms ownership. The boolean is an integration guard, not a security boundary: client-side affinity is local prototype data and must not be treated as authoritative for competitive rewards, paid items or server grants. Cloud persistence, server-side gift consumption, dialogue branching and NPC schedule integration are not included yet.
