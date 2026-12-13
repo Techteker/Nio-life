@@ -177,3 +177,10 @@ Added quest scripts:
 - Database source: `supabase/sql/home_building_system.sql`; setup notes: `Docs/HOME_BUILDING_SYSTEM.md`.
 - `player_homes` is now client read-only. The `home-save` Edge Function is committed but not deployed; keep JWT verification enabled.
 - The four starter furniture/decorative catalog records have no asset keys yet, so Unity prefabs still need to be created and mapped by their exact catalog IDs.
+
+
+## Bus stop markers (transit groundwork)
+- Add `NeoLifeBusStop` to each bus-stop scene object and assign a unique Stop ID, display name, boarding point and connected stop transforms.
+- Add `NeoLifeBusStopInteraction` and assign the bus stop, player and optional dialogue bridge.
+- Connect the mobile Interact button to `Interact()`. The interaction currently displays the stop name and route availability message.
+- This is only a world marker and interaction foundation. It does not yet spawn a bus, sell tickets, show a route picker or teleport the player. Do not present it as a working public-transport system.
