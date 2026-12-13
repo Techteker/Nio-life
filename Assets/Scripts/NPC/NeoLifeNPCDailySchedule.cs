@@ -40,8 +40,7 @@ namespace NeoLife.NPC
             float hour = worldClock.Hour;
             RoutineBlock block = ResolveBlock(hour);
             CurrentBlock = block;
-            if (block == lastBlock && agent.hasPath) return;
-            if (block == lastBlock && !agent.pathPending && agent.remainingDistance > destinationRefreshDistance) return;
+            if (block == lastBlock) return;
             lastBlock = block;
             Transform target = ResolveDestination(block);
             if (target != null && NavMesh.SamplePosition(target.position, out NavMeshHit hit, 3f, NavMesh.AllAreas))
