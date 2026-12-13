@@ -400,3 +400,34 @@ Update 14 fixes a duplicate `UnityEngine.Events` import in `NeoLifePlayerProgres
 - Current stat formulas are prototype balance values: Strength scales outgoing combat damage, Speed scales movement, Defence reduces incoming damage, and Defence/equipment can raise max health. They do not affect every ability or enemy damage source yet.
 - The UI component remains a functional text/button adapter; a polished character profile, XP progress bar, skill-tree card visuals, titles and badges still need Unity scene assembly.
 - No Unity Editor compile, Play Mode, Android test, APK build or deployment has been performed.
+
+
+## Character identity, achievements & titles (Update 15)
+
+Added:
+- `NeoLifeAchievementDefinition`: configurable achievement ID, title, description, target count, badge Sprite and optional title unlock.
+- `NeoLifeCharacterTitleDefinition`: title ID, display name, description and required player level.
+- `NeoLifeAchievementManager`: tracks achievement progress, unlocks achievements/titles, supports title equip, and persists progress locally.
+- `NeoLifeCharacterIdentityUI`: displays player level, XP progress bar, equipped title and unlocked-achievement count.
+- `NeoLifePlayerProgression.LevelUp`: event emitted for each level reached so title progression can react.
+
+### Unity setup
+1. Add `NeoLifeAchievementManager` beside `NeoLifePlayerProgression` on the Player or persistent progression manager. Assign the Progression reference.
+2. Create achievement assets with **Create → NEO LIFE → Progression → Achievement Definition**. Give each a unique ID, title, description, target count, optional badge Sprite and optional `unlocksTitleId`.
+3. Create title assets with **Create → NEO LIFE → Progression → Character Title**. Use unique title IDs and configure the required level. Add all assets to the matching lists on Achievement Manager.
+4. From gameplay event handlers, call `ReportProgress("achievement_id", amount)`. Example: report `first_fish` after a successful catch, `explorer_neo_city` after the region discovery event, or `wildlife_photographer` after a validated wildlife interaction. The caller must ensure the event is genuine and only reported once where appropriate.
+5. For title equip UI buttons, connect OnClick to `NeoLifeCharacterIdentityUI.EquipTitle(titleId)` using the exact title ID. Only unlocked titles can be equipped.
+6. Add `NeoLifeCharacterIdentityUI` to the character profile panel and assign progression, achievement manager, Level Text, Title Text, Achievement Summary Text, XP Progress Text and an optional Slider. The UI refreshes when local progression or achievement state changes.
+7. Use badge Sprites in achievement cards and display locked/unlocked states by reading `GetProgress(achievementId)`; the manager exposes the achievement and title definitions as read-only lists.
+
+### Daily/weekly challenge relationship
+- Existing `NeoLifeRecurringMissionScheduler` provides local daily and weekly mission rotation/progress with UTC reset boundaries. It is a separate prototype from achievements.
+- Mission progress and achievement progress should be reported from the same validated gameplay event handler, but avoid counting one event multiple times due to duplicate listeners.
+- Daily/weekly mission state currently uses device PlayerPrefs and device-independent UTC calculation only; it is not server-authoritative and does not issue secure rewards.
+
+### Update 15 limitations
+- Achievement progress, title unlocks and equipped title are local PlayerPrefs data. They are not cloud-synced, tamper-resistant or shared across devices.
+- The new achievement manager does not automatically observe all gameplay systems. Developers must connect event callbacks for exploration, quests, fishing, combat and collection in the Unity scene.
+- The current UI is a functional legacy-Text/Slider adapter, not a finished visual profile/achievement gallery. Badge artwork, card layout, locked-state styling, level-up animation and notification presentation must be created in Unity.
+- No coins, gems, XP or inventory rewards are granted by achievements in this prototype. Valuable rewards must be issued through a server-authoritative backend.
+- No Unity Editor compile, Play Mode, Android test, APK build or deployment has been performed.
