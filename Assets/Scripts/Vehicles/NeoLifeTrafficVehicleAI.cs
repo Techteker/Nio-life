@@ -12,7 +12,7 @@ namespace NeoLife.Vehicles
         [SerializeField] private float waypointReachDistance = 2.2f;
         [SerializeField] private float obstacleCheckDistance = 7f;
         [SerializeField] private float obstacleCheckRadius = 0.75f;
-        [SerializeField] private LayerMask obstacleMask = ~0;
+        [SerializeField] private LayerMask obstacleMask = ~0;\n        [SerializeField] private float pedestrianCheckDistance = 9f;\n        [SerializeField] private float pedestrianCheckRadius = 1.6f;\n        [SerializeField] private LayerMask pedestrianMask = ~0;
 
         private Rigidbody body;
         private int waypointIndex;
@@ -57,7 +57,7 @@ namespace NeoLife.Vehicles
                 body.MoveRotation(Quaternion.RotateTowards(body.rotation, desiredRotation, turnSpeed * Time.fixedDeltaTime));
             }
 
-            bool blocked = IsBlocked();
+            bool blocked = IsBlocked() || IsPedestrianCrossingOccupied();
             float desiredSpeed = blocked ? 0f : cruiseSpeed;
             currentSpeed = Mathf.MoveTowards(currentSpeed, desiredSpeed, acceleration * Time.fixedDeltaTime);
             ApplyVelocity();
@@ -77,7 +77,7 @@ namespace NeoLife.Vehicles
             return false;
         }
 
-        private void ApplyVelocity()
+        private bool IsPedestrianCrossingOccupied()\n        {\n            Vector3 origin = transform.position + transform.forward * 1.5f + Vector3.up * 0.6f;\n            Collider[] nearby = Physics.OverlapSphere(origin + transform.forward * (pedestrianCheckDistance * 0.5f),\n                pedestrianCheckRadius + pedestrianCheckDistance * 0.5f, pedestrianMask, QueryTriggerInteraction.Collide);\n            foreach (Collider item in nearby)\n            {\n                if (item == null || item.transform == transform || item.transform.IsChildOf(transform)) continue;\n                NeoLifePedestrianCrossingZone crossing = item.GetComponentInParent<NeoLifePedestrianCrossingZone>();\n                if (crossing != null && crossing.IsOccupied) return true;\n            }\n            return false;\n        }\n\n        private void ApplyVelocity()
         {
             Vector3 horizontal = transform.forward * currentSpeed;
             body.velocity = new Vector3(horizontal.x, body.velocity.y, horizontal.z);
