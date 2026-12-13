@@ -8,7 +8,7 @@ namespace NeoLife.Vehicles
     {
         [SerializeField] private Transform driverSeat;
         [SerializeField] private Transform exitPoint;
-        [SerializeField] private float interactionDistance = 3f;
+        [SerializeField] private float interactionDistance = 3f;\n        [SerializeField] private NeoLifeVehicleCameraController vehicleCamera;\n        [SerializeField] private NeoLife.Player.NeoLifeCameraFollow playerCamera;
 
         private NeoLifeVehicleDriveController drive;
         private NeoLifeThirdPersonController currentPlayer;
