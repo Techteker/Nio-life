@@ -36,3 +36,32 @@
 - The system is an ownership and driving foundation, not a finished driving game: no traffic AI, fuel, damage, 3D garage building, paint-shop UI, wheel mesh animation, vehicle camera switch, saved parking coordinates, collision/handling tuning or multiplayer synchronization.
 - No Unity Editor compile, play-mode test or Android performance test has been run.
 - The Edge Function source is committed but not deployed. Do not expose the Supabase service-role key in Unity.
+
+
+## Vehicle camera, parking bays and city traffic
+
+### Vehicle camera
+- Add `NeoLifeVehicleCameraController` to the Main Camera.
+- Add `NeoLifeCameraFollow` to the same camera for normal on-foot play.
+- On each vehicle prefab, assign the optional `vehicleCamera` and `playerCamera` references on `NeoLifeVehicleEnterExit`; if left empty, the script tries to find them on `Camera.main`.
+- Entering a vehicle disables the on-foot follow camera and switches to the vehicle chase camera. Exiting restores the player follow camera.
+- Add a UI Button and connect its OnClick to `NeoLifeVehicleCameraController.CycleView()`. It cycles Chase, Hood and Overhead views.
+- Set the camera obstruction mask to world geometry layers; exclude UI and non-obstacle layers.
+
+### Parking bays
+- Add a BoxCollider or other Collider to each marked parking space and enable Is Trigger.
+- Add `NeoLifeVehicleParkingBay` and assign the scene's `NeoLifeVehicleGarageController`.
+- A vehicle must be inside the bay and almost stationary (1.5 km/h or less). The bay requests the existing server-authoritative garage Park action; on success, the vehicle despawns and the garage refreshes.
+- This saves the vehicle's parked/active garage status, not its exact world coordinates. Persistent parking coordinates and vehicle re-spawn at a saved bay require a separate database migration and server-side validation.
+
+### Neo City traffic AI
+- Create a traffic vehicle prefab with a Rigidbody, a non-trigger body collider and `NeoLifeTrafficVehicleAI`. Use a lightweight collider and tune mass/drag in the Unity Inspector.
+- Create empty waypoint transforms along the road centerline, in driving order. Add `NeoLifeTrafficRoute` to a route object and assign the waypoint array.
+- Add `NeoLifeTrafficManager` to a scene object, assign the traffic prefab and route objects, then set Max Vehicles. It spawns at most one vehicle per assigned route (up to the configured cap).
+- The AI follows waypoints, turns toward the next point, and slows/stops when its forward obstacle sphere cast detects a collider in the configured obstacle mask.
+- Keep waypoint paths separated by lane and make turns gradual. Use dedicated layers for traffic, player vehicles, world obstacles and scenery; tune each AI's Obstacle Mask so its own vehicle and irrelevant triggers are ignored.
+
+### Current scope and limitations
+- These systems are source foundations and manual Unity scene setup instructions. They have not been compiled or play-tested in Unity or on Android.
+- Traffic uses simple Rigidbody waypoint steering, not full traffic rules: no traffic lights, lane changing, overtaking, pedestrian crossings, parking search or traffic persistence.
+- Parking bays update the existing server garage active/parked status only; they do not store coordinates or bay IDs.
