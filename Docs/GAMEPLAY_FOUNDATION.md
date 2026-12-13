@@ -437,3 +437,29 @@ Added:
 ## NPC relationship prototype
 
 Attach `NeoLifeNPCRelationship` to each resident NPC and assign a unique stable `npcId`. Configure gift item IDs and affinity changes in the Inspector. After a conversation completes, call `RecordConversation(true)` once for that NPC/day; reset the daily flag from the game's day-change event with `ResetDailyConversationFlag()`. Only call `TryGiveGift(itemId, true)` after the inventory/backend layer confirms ownership. The boolean is an integration guard, not a security boundary: client-side affinity is local prototype data and must not be treated as authoritative for competitive rewards, paid items or server grants. Cloud persistence, server-side gift consumption, dialogue branching and NPC schedule integration are not included yet.
+
+
+## NPC daily life & social systems (Update 17)
+
+Added:
+- `NeoLifeNPCDailySchedule`: NavMeshAgent schedule with sleep, morning, work, lunch and leisure blocks. Assign home, work, cafe and leisure destination Transforms; schedule reads the existing `NeoLifeWorldClock.Hour`.
+- `NeoLifeNPCFormReaction`: configurable Human/Snake/Dragon response lines and UnityEvents. Call `SetPlayerForm(0)`, `SetPlayerForm(1)` or `SetPlayerForm(2)` from the player's form-change event.
+- `NeoLifeSocialReputation`: local reputation score with Beloved, Popular, Neutral, Unpopular and Outcast tiers. Call `RecordPositiveAction` or `RecordNegativeAction` after validated gameplay events.
+
+### Unity setup
+1. Add `NeoLifeNPCDailySchedule` to an NPC that already has a baked NavMesh and a `NavMeshAgent`. Assign the shared `NeoLifeWorldClock`, the agent, and destination Transforms for Home, Work, Cafe and Leisure.
+2. Tune Wake Hour, Work Start, Lunch Start, Work End and Leisure End. Default example: wake 07:00, work 09:00, lunch 13:00–14:00, finish work 17:00, leisure until 22:00, then sleep. Set the clock's game-time speed to suit the desired day length.
+3. Ensure all destination points are on or near the baked NavMesh. The component samples each destination before setting the agent path. If no valid destination is assigned for the current block, the NPC stops.
+4. Add `NeoLifeNPCFormReaction` to residents that should react to Astra's transformations. Configure response entries for form 0 Human, 1 Snake and 2 Dragon, add dialogue text and optional UnityEvent reactions.
+5. From the existing form switcher's successful form-changed callback, call `SetPlayerForm(int)` on nearby NPC reaction components or a small scene bridge. Do not call it every frame.
+6. Add one `NeoLifeSocialReputation` component to the persistent player systems object. Call `RecordPositiveAction(points)` or `RecordNegativeAction(points)` only after a validated event such as helping a resident or causing a witnessed disturbance. Subscribe to `ReputationChanged` to refresh a reputation label.
+7. Use `GetTier()` to show the current social tier in the profile or city UI.
+
+### Update 17 limitations
+- Daily schedules are local NavMesh destination switching, not a full job simulation. There are no work animations, salary payments, shift attendance, dynamic crowd schedules or NPC home interiors.
+- The schedule reads the current session's `NeoLifeWorldClock`; it does not persist world time across sessions. All assigned destinations and a baked NavMesh are required.
+- Form reactions expose dialogue/events but do not automatically open the existing dialogue panel; connect the `ReactionDialogue` event to the scene's dialogue UI bridge.
+- Social reputation is stored in local PlayerPrefs and can be edited by a modified client. It is not cloud-synced, authoritative, multiplayer-visible or suitable for paid/competitive rewards.
+- No job salary or wallet reward is granted. Any future currency must be validated and credited through a server-authoritative backend, never by local NPC scripts.
+- The previous NPC relationship and gift-affinity component remains a local prototype; server-side gift consumption, affinity sync, family trees and branching dialogue are not included.
+- No Unity Editor compile, Play Mode, Android test, APK build or deployment has been performed.
