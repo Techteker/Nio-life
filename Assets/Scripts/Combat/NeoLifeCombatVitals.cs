@@ -18,10 +18,13 @@ namespace NeoLife.Combat
         private float health;
         private float stamina;
         private bool defeated;
+        private float defenceMultiplier = 1f;
 
         public float Health01 => maxHealth <= 0f ? 0f : health / maxHealth;
         public float Stamina01 => maxStamina <= 0f ? 0f : stamina / maxStamina;
         public bool IsDefeated => defeated;
+        public float CurrentHealth => health;
+        public float CurrentStamina => stamina;
 
         private void Awake()
         {
@@ -48,7 +51,7 @@ namespace NeoLife.Combat
         public void ReceiveDamage(float amount, GameObject source)
         {
             if (defeated || amount <= 0f) return;
-            health = Mathf.Max(0f, health - amount);
+            health = Mathf.Max(0f, health - amount / Mathf.Max(1f, defenceMultiplier));
             onHealthChanged?.Invoke(Health01);
             if (health <= 0f)
             {
@@ -56,6 +59,8 @@ namespace NeoLife.Combat
                 onDefeated?.Invoke();
             }
         }
+
+        public void SetDefenceMultiplier(float value) => defenceMultiplier = Mathf.Clamp(value, 1f, 5f);
 
         public void RestoreHealth(float amount)
         {
