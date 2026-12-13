@@ -17,9 +17,14 @@ namespace NeoLife.Progression
         {
             if (progression != null)
             {
-                progression.enabled = true;
+                progression.Changed += Refresh;
                 Refresh();
             }
+        }
+
+        private void OnDisable()
+        {
+            if (progression != null) progression.Changed -= Refresh;
         }
 
         public void Refresh()
