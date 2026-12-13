@@ -350,3 +350,27 @@ Added:
 - Underwater strike is a local overlap-sphere attack. It is not yet a fish-catching mechanic and does not reward coins or items.
 - Configure the combat target layer masks carefully to avoid hitting the player or unrelated trigger volumes. Projectile colliders must overlap enemy colliders and the physics layer matrix must allow the collision.
 - No Unity Editor compile, Play Mode, Android test, APK build or deployment has been performed.
+
+
+## Player progression, attributes & skill tree
+
+Added:
+- `NeoLifeSkillDefinition`: ScriptableObject skill cards with ID, description, required level, point cost, optional ability unlock ID and Strength/Speed/Defence bonuses.
+- `NeoLifePlayerProgression`: XP/level progression, level-up skill points, skill unlocks, attribute point spending, one-time local quest-claim XP helper, and PlayerPrefs persistence.
+- `NeoLifeProgressionUI`: profile text refresh and button-callable attribute/skill actions.
+- `NeoLifeAbilityController`: optional skill-ID gates for Human Magic, Dragon Boost, Snake Stealth, Dodge and Underwater Attack. Leave each ID blank to keep that ability available without a skill unlock.
+
+### Unity setup
+1. Add `NeoLifePlayerProgression` to the Player root or a persistent Systems object. Configure base XP (default 100), XP increase per level (default 25), and skill points per level (default 1).
+2. Create skill assets with **Create → NEO LIFE → Progression → Skill Definition**. Give each a unique `skillId`, required level, point cost, optional `unlocksAbilityId`, and stat bonuses. Add all assets to the Progression component's Skills list.
+3. Add `NeoLifeProgressionUI` to the Profile/Character panel. Assign the Progression component and optional legacy UI Text references for Level, XP, Skill Points, Strength, Speed and Defence. Connect buttons to `SpendStrengthPoint()`, `SpendSpeedPoint()`, `SpendDefencePoint()` and `UnlockSkill(skillId)` (enter the exact skill ID in the button's persistent-call string argument).
+4. Award prototype XP from trusted local gameplay events by calling `AddExperience(amount)`. For one-time local claim IDs, call `AwardQuestExperienceOnce(claimId, amount)`; do not call this in addition to the server's XP claim for the same reward.
+5. To gate an ability, assign the matching skill ID in the optional Skill Gates section on `NeoLifeAbilityController`. A blank field means no skill requirement. A configured ID must match an unlocked `NeoLifeSkillDefinition.skillId`.
+6. The component exposes `Level`, `TotalXp`, `XpIntoLevel`, `XpToNextLevel`, `SkillPoints`, `Strength`, `Speed`, `Defence`, `HasSkill`, `HasAbility`, `UnlockSkill` and `SpendAttributePoint` for profile and gameplay systems.
+
+### Progression persistence and security limitations
+- This progression prototype currently saves to local PlayerPrefs on the device. It is not cloud-synced, tamper-resistant, or shared across devices/accounts.
+- Supabase quest reward claiming already has a separate server-authoritative XP/profile update path. Do not grant the same quest XP again through local `AddExperience` or `AwardQuestExperienceOnce`; a future profile reader should load the server's XP/level as the source of truth.
+- The current attributes are progression values for UI/gameplay integration. They do not yet automatically alter weapon damage, movement speed, incoming damage or defence calculations. Connect these values to the relevant combat/movement tuning after balance testing.
+- Skill assets are configuration, not a finished skill-tree screen. The UI component provides refresh and button methods; layout, icons, connectors and locked/unlocked card visuals must be assembled in Unity.
+- No Unity Editor compile, Play Mode, Android test, APK build or deployment has been performed.
