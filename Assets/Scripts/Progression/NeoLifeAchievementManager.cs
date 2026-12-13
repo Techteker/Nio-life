@@ -38,6 +38,11 @@ namespace NeoLife.Progression
             CheckLevelTitles();
         }
 
+        private void Start()
+        {
+            CheckLevelTitles();
+        }
+
         private void OnEnable()
         {
             if (progression != null) progression.LevelUp += OnLevelUp;
