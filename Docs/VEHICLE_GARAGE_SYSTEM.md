@@ -7,6 +7,7 @@
 - `NeoLifeVehicleEnterExit`: proximity-based enter/exit; pauses player movement while seated.
 - `NeoLifeVehicleGarageController`: loads garage ownership, activates/parks vehicles, spawns mapped prefabs and forwards driving input.
 - `NeoLifeVehicleTouchControl`: Unity EventSystem pointer controls for accelerator, reverse, brake and steering.
+- `NeoLifeVehicleGarageUI`: basic garage list UI using a reusable Unity UI Button prefab.
 
 ## Database behavior
 - A vehicle can only be registered if the player owns it in `player_inventory` and the number of registered copies is below owned quantity.
@@ -22,8 +23,9 @@
 4. Create a vehicle prefab with Rigidbody, body collider and four WheelColliders. Assign front wheels, driven wheels and all wheels to `NeoLifeVehicleDriveController`.
 5. Add `NeoLifeVehicleEnterExit`; assign driver seat and exit point transforms. Call `TryEnter(playerController)` from an interaction prompt and `Exit()` from a mobile exit button.
 6. Add `NeoLifeVehicleGarageController`; assign garage client, player, spawn point and exact item-ID-to-prefab mappings. Call `RefreshGarage()`, then activate a registered vehicle and call `SpawnActiveVehicle()`.
-7. For mobile controls, add an EventSystem to the Canvas. Add `NeoLifeVehicleTouchControl` to each UI control object, assign the garage controller and choose its type: Accelerate, Reverse, Brake or Steering. Ensure each control has a raycastable Graphic. Pointer-up resets controls.
-8. Connect a garage menu's register/activate/park/spawn/exit buttons to the matching public methods on the garage controller.
+7. For the garage menu, add `NeoLifeVehicleGarageUI` to a panel. Assign a vertical list Transform, a Button prefab with a child legacy Text, a status Text and optional spawn/exit Buttons.
+8. For mobile controls, add an EventSystem to the Canvas. Add `NeoLifeVehicleTouchControl` to each UI control object, assign the garage controller and choose its type: Accelerate, Reverse, Brake or Steering. Ensure each control has a raycastable Graphic. Pointer-up resets controls.
+9. Connect purchase success to `RegisterPurchasedVehicle(itemId)`; the purchase itself remains handled by the existing Shop system.
 
 ## Current catalog
 - `neo_city_scooter` — Neo City Scooter, 650 coins, 0 gems.
