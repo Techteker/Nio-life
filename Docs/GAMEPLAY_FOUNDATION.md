@@ -298,3 +298,28 @@ Added scripts:
 - Oxygen depletion warns the player and automatically biases swimming upward; it does not yet apply health damage or trigger a respawn system.
 - The underwater trigger assumes the player enters and exits one water volume at a time. Overlapping water volumes need a shared volume manager before use.
 - No Unity Editor compile, Play Mode, Android test, APK build or deployment has been performed.
+
+
+## Combat, health & wildlife prototype
+
+Added scripts:
+- `NeoLifeDamageable`: shared damage contract for combat targets.
+- `NeoLifeCombatVitals`: player health/stamina, stamina spending/recovery, damage, healing, revive and UnityEvents for UI.
+- `NeoLifeCombatController`: form-specific short-range attacks. Human uses a medium-range strike, Snake a close bite, Dragon a wider-range attack; each uses configurable damage, cooldown and stamina cost.
+- `NeoLifeEnemyAI`: simple detection, chase, face-target and timed attack behaviour with its own health and defeat UnityEvent.
+- `NeoLifeWildlifeAI`: peaceful habitat wandering or flee-from-player behaviour for deer, rabbits and similar wildlife.
+
+### Unity setup
+1. Add `NeoLifeCombatVitals` to the Player root. Connect On Health Changed and On Stamina Changed to Slider (0–1) UI methods. Tune max health, max stamina and stamina recovery.
+2. Add `NeoLifeCombatController` to the Player. Assign the existing `NeoLifeThirdPersonController`, the same root's Combat Vitals, and an attack-origin Transform near Astra's body. Set Target Layers to enemy layers only. Connect the mobile Attack button to `Attack()`.
+3. Create an enemy prefab with a Collider, `NeoLifeEnemyAI` and optional child visuals/Animator. Put it on a layer included by the player's combat Target Layers. Assign the Player Transform and Player Combat Vitals. Connect On Enemy Defeated to an animation/death effect and optional loot-drop handler.
+4. To use the enemy as a damage target, leave `NeoLifeEnemyAI` on the collider's parent or same object so the combat controller can find its damage interface.
+5. For wildlife, add `NeoLifeWildlifeAI` to an animal prefab, assign a habitat-center Transform and optionally the Player Transform. Select Wander for peaceful roaming or Flee for skittish animals.
+6. Keep attack VFX, sounds and animation hooks on the Combat Controller's On Attack event. The current form determines range and damage; tune each value in the Inspector.
+
+### Prototype limitations
+- Attacks currently use a forward-facing overlap sphere, not separate spell projectiles, fire breath particle systems or animated bite hitboxes. Visual/audio effects and per-form animation clips still need authoring.
+- Enemy chase/attacks and wildlife movement are Transform-based prototypes; they do not use NavMesh pathfinding, obstacle avoidance, group tactics or advanced perception. Enemy attack range does not yet use line-of-sight checks.
+- Enemy defeat only raises a UnityEvent. No coins, inventory loot or server-authoritative reward is granted; connect a future secure reward flow rather than trusting client-side rewards.
+- Player defeat raises an event but does not yet automatically trigger checkpoint respawn. Connect the event to a dedicated respawn/defeat UI flow.
+- No Unity Editor compile, Play Mode, Android test, APK build or deployment has been performed.
