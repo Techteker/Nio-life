@@ -59,7 +59,16 @@ namespace NeoLife.Combat
                 Vector3 direction = hit.bounds.center - attackOrigin.position;
                 if (direction.sqrMagnitude > 0.01f && Vector3.Angle(transform.forward, direction) > forwardAngle * 0.5f) continue;
 
-                var damageable = hit.GetComponentInParent<NeoLifeDamageable>();
+                NeoLifeDamageable damageable = null;
+                var behaviours = hit.GetComponentsInParent<MonoBehaviour>();
+                for (int b = 0; b < behaviours.Length; b++)
+                {
+                    if (behaviours[b] is NeoLifeDamageable candidate)
+                    {
+                        damageable = candidate;
+                        break;
+                    }
+                }
                 if (damageable == null) continue;
                 damageable.ReceiveDamage(damage, gameObject);
                 hitAny = true;
