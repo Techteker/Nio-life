@@ -24,6 +24,7 @@ namespace NeoLife.Progression
         private float strengthPoints, speedPoints, defencePoints;
         private string SaveKey => "neo_progression_v1";
         public event Action Changed;
+        public event Action<int> LevelUp;
 
         public int Level => level;
         public int TotalXp => totalXp;
@@ -52,6 +53,7 @@ namespace NeoLife.Progression
                 skillPoints += skillPointsPerLevel;
                 leveled = true;
                 onLevelChanged?.Invoke(level);
+                LevelUp?.Invoke(level);
             }
             onXpChanged?.Invoke(xpIntoLevel);
             if (leveled) onSkillPointsChanged?.Invoke(skillPoints);
