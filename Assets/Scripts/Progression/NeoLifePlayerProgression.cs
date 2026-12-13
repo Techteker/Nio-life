@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Events;
 
 namespace NeoLife.Progression
 {
@@ -69,6 +70,12 @@ namespace NeoLife.Progression
         }
 
         public bool HasSkill(string skillId) => !string.IsNullOrWhiteSpace(skillId) && unlockedSkills.Contains(skillId);
+
+        public bool HasAbility(string abilityId)
+        {
+            if (string.IsNullOrWhiteSpace(abilityId)) return true;
+            return skills.Exists(s => s != null && s.unlocksAbilityId == abilityId && unlockedSkills.Contains(s.skillId));
+        }
 
         public bool UnlockSkill(string skillId)
         {
