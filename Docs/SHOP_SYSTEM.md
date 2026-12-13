@@ -64,3 +64,12 @@ Prices are read live from Supabase; this list is a documentation snapshot and ma
 - Never put Supabase service-role/secret keys in Unity, Android assets or public GitHub source.
 - Keep JWT verification enabled when deploying `shop-purchase`.
 - The RPC is executable only by `service_role`; authenticated clients cannot invoke it directly.
+
+
+## Physical shopkeeper NPC interaction
+- Add `NeoLifeShopkeeperInteraction` to the shopkeeper NPC.
+- Assign the existing `NeoLifeShopPanel`, dialogue UI and optional `NeoLifeWorldClock`.
+- Set opening and closing hours using the in-game clock. Overnight opening windows are supported.
+- Connect the mobile Interact button to `Interact()`; keyboard E is also supported.
+- The player must be within the configured interaction distance. When open, the shop panel is shown; when closed, the shopkeeper displays a short message.
+- This adds a local gameplay interaction gate only. It does not replace server-side purchase validation or deploy the existing shop Edge Function.
