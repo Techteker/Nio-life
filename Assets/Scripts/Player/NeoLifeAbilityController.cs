@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Events;
 using NeoLife.Combat;
+using NeoLife.Progression;
 
 namespace NeoLife.Player
 {
@@ -11,6 +12,13 @@ namespace NeoLife.Player
         [SerializeField] private NeoLifeCombatVitals vitals;
         [SerializeField] private NeoLifeUnderwaterController underwaterController;
         [SerializeField] private NeoLifeStealthState stealthState;
+        [SerializeField] private NeoLifePlayerProgression progression;
+        [Header("Optional skill gates — leave blank to keep an ability unlocked")]
+        [SerializeField] private string humanMagicSkillId;
+        [SerializeField] private string dragonBoostSkillId;
+        [SerializeField] private string snakeStealthSkillId;
+        [SerializeField] private string dodgeSkillId;
+        [SerializeField] private string underwaterAttackSkillId;
         [SerializeField] private Transform abilityOrigin;
         [SerializeField] private GameObject humanMagicProjectilePrefab;
 
@@ -48,6 +56,7 @@ namespace NeoLife.Player
             if (vitals == null) vitals = GetComponent<NeoLifeCombatVitals>();
             if (underwaterController == null) underwaterController = GetComponent<NeoLifeUnderwaterController>();
             if (stealthState == null) stealthState = GetComponent<NeoLifeStealthState>();
+            if (progression == null) progression = GetComponent<NeoLifePlayerProgression>();
             characterController = GetComponent<CharacterController>();
             if (abilityOrigin == null) abilityOrigin = transform;
             playerRenderers = GetComponentsInChildren<Renderer>(true);
@@ -76,7 +85,7 @@ namespace NeoLife.Player
 
         public void HumanMagic()
         {
-            if (!CanUse(NeoLifeForm.Human, magicReadyAt, "Human magic") || humanMagicProjectilePrefab == null) return;
+            if (!CanUse(NeoLifeForm.Human, magicReadyAt, "Human magic", humanMagicSkillId) || humanMagicProjectilePrefab == null) return;
             if (!SpendAbilityCost()) return;
             Vector3 direction = abilityOrigin.forward;
             var projectile = Instantiate(humanMagicProjectilePrefab, abilityOrigin.position + direction * 0.6f, Quaternion.LookRotation(direction));
@@ -94,7 +103,7 @@ namespace NeoLife.Player
 
         public void DragonBoost()
         {
-            if (!CanUse(NeoLifeForm.Dragon, boostReadyAt, "Dragon boost") || !SpendAbilityCost()) return;
+            if (!CanUse(NeoLifeForm.Dragon, boostReadyAt, "Dragon boost", dragonBoostSkillId) || !SpendAbilityCost()) return;
             boostReadyAt = Time.time + dragonBoostCooldown;
             boostEndsAt = Time.time + dragonBoostDuration;
             if (playerController != null) playerController.SetAbilitySpeedMultiplier(dragonBoostMultiplier);
@@ -103,7 +112,7 @@ namespace NeoLife.Player
 
         public void SnakeStealth()
         {
-            if (!CanUse(NeoLifeForm.Snake, stealthReadyAt, "Snake stealth") || !SpendAbilityCost()) return;
+            if (!CanUse(NeoLifeForm.Snake, stealthReadyAt, "Snake stealth", snakeStealthSkillId) || !SpendAbilityCost()) return;
             stealthReadyAt = Time.time + snakeStealthCooldown;
             stealthEndsAt = Time.time + snakeStealthDuration;
             SetStealth(true);
@@ -129,6 +138,7 @@ namespace NeoLife.Player
         public void Dodge()
         {
             if (Time.time < dodgeReadyAt || characterController == null || !characterController.enabled) return;
+            if (!HasRequiredSkill(dodgeSkillId, "Dodge")) return;
             if (!SpendAbilityCost()) return;
             Vector2 move = NeoLifeMobileInput.Move;
             Vector3 direction = transform.forward * move.y + transform.right * move.x;
@@ -146,7 +156,7 @@ namespace NeoLife.Player
                 onAbilityStatus?.Invoke("Underwater attack is only available underwater.");
                 return;
             }
-            if (Time.time < swimAttackReadyAt || !SpendAbilityCost()) return;
+            if (Time.time < swimAttackReadyAt || !HasRequiredSkill(underwaterAttackSkillId, "Underwater attack") || !SpendAbilityCost()) return;
             swimAttackReadyAt = Time.time + underwaterAttackCooldown;
             int count = Physics.OverlapSphereNonAlloc(abilityOrigin.position, underwaterAttackRange, overlapResults, underwaterTargetLayers, QueryTriggerInteraction.Ignore);
             bool hit = false;
@@ -169,19 +179,28 @@ namespace NeoLife.Player
             onAbilityStatus?.Invoke(hit ? "Underwater strike hit!" : "Underwater strike missed.");
         }
 
-        private bool CanUse(NeoLifeForm requiredForm, float readyAt, string label)
+        private bool CanUse(NeoLifeForm requiredForm, float readyAt, string label, string requiredSkill)
         {
             if (playerController == null || playerController.CurrentForm != requiredForm)
             {
                 onAbilityStatus?.Invoke(label + " requires " + requiredForm + " form.");
                 return false;
             }
+            if (!HasRequiredSkill(requiredSkill, label)) return false;
             if (Time.time < readyAt)
             {
                 onAbilityStatus?.Invoke(label + " is cooling down.");
                 return false;
             }
             return true;
+        }
+
+        private bool HasRequiredSkill(string skillId, string label)
+        {
+            if (string.IsNullOrWhiteSpace(skillId)) return true;
+            if (progression != null && progression.HasSkill(skillId)) return true;
+            onAbilityStatus?.Invoke(label + " skill is locked. Unlock it in the skill tree.");
+            return false;
         }
 
         private bool SpendAbilityCost()
