@@ -254,3 +254,26 @@ Added scripts:
 - Buoyancy is a simple point-force approximation against a flat configured water height; it does not sample animated waves.
 - No boat 3D models, marina scene, water shader or prefab assets were created by these scripts.
 - No Unity Editor compile, Play Mode, Android test, APK build or deployment has been performed.
+
+
+## Fishing & aquarium collection prototype
+
+Added scripts:
+- `NeoLifeFishDefinition`: ScriptableObject fish catalogue entry with ID, display name, rarity, size range, icon and coin-value metadata.
+- `NeoLifeFishingSpot`: trigger-zone metadata, available fish list, randomized bite delay and reel window.
+- `NeoLifeFishingController`: cast, wait-for-bite, tap-to-reel, catch/fail/cancel flow. Exposes `Cast()` and `ReelTap()`; status and catch UnityEvents can be connected to UI.
+- `NeoLifeAquariumCollection`: local collection book with caught count and largest size per species, saved in PlayerPrefs.
+
+### Unity setup
+1. Create fish assets through **Create → NEO LIFE → Ocean → Fish Definition**. Give every species a unique ID; set rarity, size range, coin metadata and optional icon.
+2. Create a water-area GameObject with a trigger Collider and attach `NeoLifeFishingSpot`. Assign its unique spot ID, display name and fish-definition array. Set bite-delay and reel-window values.
+3. Add `NeoLifeAquariumCollection` to a persistent gameplay manager.
+4. Add `NeoLifeFishingController` to the Player (or a player interaction component). Assign Player, optional cast-origin Transform and Aquarium Collection. Make sure the fishing-spot trigger can reach this component through the player's collider setup.
+5. Add a Cast button and connect its OnClick to `NeoLifeFishingController.Cast()`. Add a Reel button and connect OnClick to `ReelTap()`. Connect On Status Changed to a UI text/status method and On Fish Caught to a catch notification method.
+6. Build an aquarium/collection panel from `GetEntries()`; subscribe to `CollectionChanged` to refresh it. The current collection is local-device PlayerPrefs data, not cloud-synced.
+
+### Prototype limitations
+- This is a timing/tap prototype, not rod physics or a skill-based moving target minigame. No fishing rod/line models, fish swimming AI, underwater environment, aquarium scene or UI prefabs are generated.
+- Fish coin value is metadata only; catching does not award wallet currency. Do not treat client-side PlayerPrefs collection as secure or cross-device progress.
+- Fishing spots are trigger volumes. Configure the player's collider/tag and trigger layers so OnTriggerEnter/Exit events are delivered.
+- No Unity Editor compile, Play Mode, Android test, APK build or deployment has been performed.
