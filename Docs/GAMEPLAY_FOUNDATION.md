@@ -323,3 +323,30 @@ Added scripts:
 - Enemy defeat only raises a UnityEvent. No coins, inventory loot or server-authoritative reward is granted; connect a future secure reward flow rather than trusting client-side rewards.
 - Player defeat raises an event but does not yet automatically trigger checkpoint respawn. Connect the event to a dedicated respawn/defeat UI flow.
 - No Unity Editor compile, Play Mode, Android test, APK build or deployment has been performed.
+
+
+## Advanced form abilities & cooldowns
+
+Added:
+- `NeoLifeAbilityController`: form-gated Human magic, Dragon speed boost, Snake stealth, dodge and underwater strike. Abilities spend stamina, enforce independent cooldowns and expose status/cooldown values for UI.
+- `NeoLifeMagicProjectile`: configurable forward-moving trigger projectile that damages objects implementing `NeoLifeDamageable`.
+- `NeoLifeStealthState`: stealth flag and configurable enemy detection multiplier.
+- `NeoLifeThirdPersonController.SetAbilitySpeedMultiplier`: bounded movement-speed multiplier used by Dragon boost and reset on ability expiry/teleport.
+- `NeoLifeEnemyAI` now reduces its detection radius while the target has active Snake stealth.
+
+### Unity setup
+1. Add `NeoLifeAbilityController` to the Player root alongside `NeoLifeThirdPersonController`, `NeoLifeCombatVitals`, and `NeoLifeUnderwaterController`. Assign those references and an `Ability Origin` Transform near Astra's upper body.
+2. Add `NeoLifeStealthState` to the Player root. Ensure each enemy's `NeoLifeEnemyAI` targets the Player root (or a child whose parent is the Player) so it can read stealth state.
+3. Create a Human magic projectile prefab with a Collider set to Is Trigger, a Rigidbody (the script makes it kinematic and disables gravity), and `NeoLifeMagicProjectile`. Add a visible mesh and optional trail/VFX. Assign it to Human Magic Projectile Prefab. Set the projectile layer collision matrix so it can detect enemy hitboxes.
+4. Add mobile buttons and connect OnClick to `HumanMagic()`, `DragonBoost()`, `SnakeStealth()`, `Dodge()` and `UnderwaterAttack()`. The first three require their matching form. Dodge works in any form; underwater attack requires the underwater controller to be submerged.
+5. Tune ability stamina cost, cooldowns, duration, boost multiplier, projectile damage (on projectile prefab), dodge speed and underwater strike settings in the Inspector.
+6. Connect `On Ability Status` to a status Text/TMP adapter. For cooldown radial/fill UI, call `GetCooldown01("magic")`, `GetCooldown01("boost")`, `GetCooldown01("stealth")`, `GetCooldown01("dodge")` or `GetCooldown01("underwater")` from the UI refresh script; 0 means just used and 1 means ready.
+
+### Ability prototype limitations
+- Human magic is a straight-line projectile with no homing, gravity, area damage, elemental status or network authority. Its prefab needs its own visible mesh/VFX.
+- Dragon boost multiplies ground/air movement speed temporarily; it is not yet a true dash impulse, stamina flight meter or wing animation.
+- Snake stealth hides child renderers and reduces the current basic enemy AI's detection radius. It does not hide sounds, footprints, particles, UI markers or affect other perception systems.
+- Dodge uses a short CharacterController movement window and does not yet provide invulnerability frames, collision filtering or a dodge animation.
+- Underwater strike is a local overlap-sphere attack. It is not yet a fish-catching mechanic and does not reward coins or items.
+- Configure the combat target layer masks carefully to avoid hitting the player or unrelated trigger volumes. Projectile colliders must overlap enemy colliders and the physics layer matrix must allow the collision.
+- No Unity Editor compile, Play Mode, Android test, APK build or deployment has been performed.
