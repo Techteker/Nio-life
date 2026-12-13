@@ -374,3 +374,29 @@ Added:
 - The current attributes are progression values for UI/gameplay integration. They do not yet automatically alter weapon damage, movement speed, incoming damage or defence calculations. Connect these values to the relevant combat/movement tuning after balance testing.
 - Skill assets are configuration, not a finished skill-tree screen. The UI component provides refresh and button methods; layout, icons, connectors and locked/unlocked card visuals must be assembled in Unity.
 - No Unity Editor compile, Play Mode, Android test, APK build or deployment has been performed.
+
+
+## Character RPG stats & equipment bonuses (Update 14)
+
+Update 14 fixes a duplicate `UnityEngine.Events` import in `NeoLifePlayerProgression.cs` and connects progression stats to gameplay:
+- `NeoLifeThirdPersonController.SetProgressionSpeedMultiplier` applies a separate progression/equipment movement multiplier without interfering with temporary Dragon boost.
+- `NeoLifeCombatController.SetStrengthMultiplier` scales Human/Snake/Dragon attack damage.
+- `NeoLifeCombatVitals.SetDefenceMultiplier` reduces incoming damage by dividing it by the defence multiplier.
+- `NeoLifeCombatVitals.SetMaxHealthMultiplier` changes maximum health while preserving the current health percentage.
+- `NeoLifeEquipmentBonus`: ScriptableObject mapped to the exact `store_catalog.id`, with strength, speed, defence and max-health bonuses.
+- `NeoLifeCharacterStatsApplier`: combines progression values with equipped inventory item bonuses, then applies the totals to movement, combat and vitals.
+
+### Unity setup
+1. Ensure Player root has `NeoLifePlayerProgression`, `NeoLifeThirdPersonController`, `NeoLifeCombatController`, `NeoLifeCombatVitals` and `NeoLifeCharacterStatsApplier`.
+2. Assign the four component references on Character Stats Applier, plus the signed-in `NeoLifeInventoryClient`.
+3. Create equipment bonus assets using **Create → NEO LIFE → Progression → Equipment Bonus**. Set `itemId` to the exact matching `store_catalog.id` (not the display name), and enter small additive bonuses. Add each asset to the Applier's Equipment Bonuses list.
+4. After equipping or unequipping an item, call `RefreshEquipment()` on Character Stats Applier so it reloads the authenticated inventory and applies currently equipped item bonuses.
+5. Progression changes automatically trigger `ApplyStats()`. Keep the inventory refresh tied to successful equip/unequip UI callbacks.
+6. Suggested balance starting points: strength 1.0 baseline, speed 1.0 baseline, defence 1.0 baseline; equipment bonuses should be small (e.g. +0.05 speed or +0.1 strength) and play-tested before tuning.
+
+### Update 14 limitations
+- Equipment bonuses are configured locally through ScriptableObject mappings; the store catalog does not yet contain server-authoritative stat bonus columns. A modified client could alter local ScriptableObject values, so these bonuses must not control ranked, PvP or valuable server rewards.
+- Inventory is loaded from Supabase, but progression remains PlayerPrefs-local. This is not cloud progression and does not prevent save editing.
+- Current stat formulas are prototype balance values: Strength scales outgoing combat damage, Speed scales movement, Defence reduces incoming damage, and Defence/equipment can raise max health. They do not affect every ability or enemy damage source yet.
+- The UI component remains a functional text/button adapter; a polished character profile, XP progress bar, skill-tree card visuals, titles and badges still need Unity scene assembly.
+- No Unity Editor compile, Play Mode, Android test, APK build or deployment has been performed.
