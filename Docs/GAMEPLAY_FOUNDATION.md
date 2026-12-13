@@ -195,3 +195,15 @@ Added quest scripts:
 - The service boards one player only when the bus is stopped at their origin. The player is hidden and parented to the passenger seat while riding, then restored at the selected destination.
 - Bus route movement currently uses Transform movement on a flat plane. Use a dedicated visual/vehicle prefab and simple collider setup; this is a prototype shuttle, not road-physics driving.
 - Limitations: one bus, one passenger, fixed loop route, no tickets/fares, no queue, no traffic-signal integration, no saved transit state, no multiplayer sync and no route-selection screen generated automatically. Destination buttons must be wired manually in the Unity Inspector.
+
+
+## Railway and passenger train prototype
+- Add `NeoLifeTrainRoute` to a route object. Assign ordered track waypoint Transforms along the rail centerline; enable Loop for a circular route.
+- Add `NeoLifeTrainStation` to each station and assign a unique Station ID, display name, platform boarding point and the index of the waypoint at that station.
+- Add `NeoLifeTrainService` to a scene manager. Assign the train root, passenger seat, route, ordered station array, speed, station dwell duration and waypoint arrival distance.
+- The service starts at the nearest configured station, follows the route waypoints, waits at station waypoints and continues around the route. Use the same waypoint order for station Route Waypoint Index values.
+- Add `NeoLifeTrainStationInteraction` to each station. Assign the station, player, shared train service and existing DialogueUI. Connect the mobile Interact button to `Interact()`.
+- Create one destination button per station and connect it to `RequestRideToStation(int)`, passing that station's index in the Train Service Stations array.
+- The prototype boards one player while the train is stopped at the selected origin and disembarks them when the train reaches the chosen destination.
+- Train movement is Transform-based and follows manually placed waypoints. This is not a wheel/rail physics simulation. Use a train visual prefab with a separate root and passenger seat transform.
+- Limitations: one train, one passenger, one fixed route, no ticket inventory/fare charging, no timetable persistence, no signals/platform safety, no multiplayer synchronization and no automatic route UI. No Supabase wallet changes are made by this local prototype.
