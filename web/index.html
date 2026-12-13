@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#9ddcff" />
+    <meta name="description" content="NEO LIFE — a browser-first 3D open-world life simulation." />
+    <title>NEO LIFE — Browser World</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="loading"><div class="loading-mark">N</div><h1>NEO LIFE</h1><p>Building your world…</p></div>
+      <div id="hud" class="hidden">
+        <header class="topbar"><div class="brand"><span class="brand-mark">N</span><div><b>NEO LIFE</b><small>OPEN WORLD · DESKTOP PREVIEW</small></div></div><div class="world-label">✦ NEO CITY <span>•</span> DAY 01</div><button id="pause-btn" class="glass-btn">Ⅱ</button></header>
+        <section class="left-panel glass"><div class="eyebrow">YOUR CHARACTER</div><h2>ASTRA</h2><p id="form-description">Human form · Explorer</p><div class="form-list"><button class="form active" data-form="0"><i>✦</i> Human <kbd>1</kbd></button><button class="form" data-form="1"><i>〰</i> Snake <kbd>2</kbd></button><button class="form" data-form="2"><i>♢</i> Dragon <kbd>3</kbd></button></div><div class="stat"><span>ENERGY</span><b>86%</b><div class="bar"><i style="width:86%"></i></div></div></section>
+        <section class="right-panel glass"><div class="eyebrow">WORLD STATUS</div><b>Neo City</b><p>Peaceful morning</p><div class="weather">☀ <span>24°C</span></div><div class="coords" id="coords">X 0 · Z 0</div></section>
+        <div class="bottom-hint glass"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span><small>MOVE</small><span class="hint-gap"></span><span class="key">MOUSE</span><small>LOOK</small><span class="key">SPACE</span><small>JUMP</small><span class="key">SHIFT</span><small>RUN</small></div>
+        <div id="start-overlay"><div class="start-card glass"><div class="eyebrow">A NEW WORLD AWAITS</div><h1>Welcome to <em>NEO CITY</em></h1><p>Explore a living world. Choose your form. Create your story.</p><button id="start-btn">ENTER WORLD <span>→</span></button><small>DESKTOP EXPERIENCE · KEYBOARD + MOUSE</small></div></div>
+        <div id="toast" class="toast"></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
