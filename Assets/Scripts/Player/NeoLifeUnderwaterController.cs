@@ -32,6 +32,8 @@ namespace NeoLife.Player
         private Vector3 velocity;
         private bool underwater;
         private bool landControllerWasEnabled;
+        private float originalSlopeLimit;
+        private bool oxygenWarningShown;
 
         public bool IsUnderwater => underwater;
         public float Oxygen01 => maxOxygen <= 0f ? 0f : oxygen / maxOxygen;
@@ -42,6 +44,7 @@ namespace NeoLife.Player
             if (landController == null) landController = GetComponent<NeoLifeThirdPersonController>();
             if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
             oxygen = maxOxygen;
+            originalSlopeLimit = characterController != null ? characterController.slopeLimit : 45f;
             onOxygenChanged?.Invoke(Oxygen01);
         }
 
@@ -63,12 +66,16 @@ namespace NeoLife.Player
             if (desired.sqrMagnitude > 1f) desired.Normalize();
 
             float vertical = oxygen > 0f ? verticalInput : 1f;
+            if (transform.position.y >= surfaceY && vertical > 0f) vertical = 0f;
             Vector3 targetVelocity = desired * swimSpeed + Vector3.up * (vertical * verticalSwimSpeed);
             velocity = Vector3.Lerp(velocity, targetVelocity, 1f - Mathf.Exp(-waterDrag * Time.deltaTime));
             characterController.Move(velocity * Time.deltaTime);
 
-            if (oxygen <= 0f)
+            if (oxygen <= 0f && !oxygenWarningShown)
+            {
+                oxygenWarningShown = true;
                 onStatusChanged?.Invoke("Oxygen empty! Swim to the surface!");
+            }
         }
 
         public void EnterWater(float waterSurfaceY)
@@ -94,7 +101,8 @@ namespace NeoLife.Player
             verticalInput = 0f;
             velocity = Vector3.zero;
             if (landController != null) landController.enabled = landControllerWasEnabled;
-            if (characterController != null) characterController.slopeLimit = 45f;
+            if (characterController != null) characterController.slopeLimit = originalSlopeLimit;
+            oxygenWarningShown = false;
             onStatusChanged?.Invoke("You reached the surface.");
         }
 
