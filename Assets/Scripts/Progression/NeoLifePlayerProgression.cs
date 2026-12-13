@@ -24,6 +24,7 @@ namespace NeoLife.Progression
         private int level, totalXp, xpIntoLevel, skillPoints;
         private float strengthPoints, speedPoints, defencePoints;
         private string SaveKey => "neo_progression_v1";
+        public event Action Changed;
 
         public int Level => level;
         public int TotalXp => totalXp;
@@ -133,6 +134,7 @@ namespace NeoLife.Progression
             };
             PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(data));
             PlayerPrefs.Save();
+            Changed?.Invoke();
         }
 
         private void Load()
