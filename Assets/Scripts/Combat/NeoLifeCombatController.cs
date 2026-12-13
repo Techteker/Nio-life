@@ -23,6 +23,7 @@ namespace NeoLife.Combat
         [SerializeField] private UnityEvent<string> onAttackResult = new UnityEvent<string>();
 
         private float nextAttackTime;
+        private float strengthMultiplier = 1f;
         private readonly Collider[] hits = new Collider[24];
 
         private void Awake()
@@ -50,6 +51,7 @@ namespace NeoLife.Combat
                 default: range = humanRange; damage = humanDamage; break;
             }
 
+            damage *= strengthMultiplier;
             int count = Physics.OverlapSphereNonAlloc(attackOrigin.position, range, hits, targetLayers, QueryTriggerInteraction.Ignore);
             bool hitAny = false;
             for (int i = 0; i < count; i++)
@@ -78,6 +80,8 @@ namespace NeoLife.Combat
             onAttack?.Invoke();
             onAttackResult?.Invoke(hitAny ? "Attack hit!" : "Attack missed.");
         }
+
+        public void SetStrengthMultiplier(float value) => strengthMultiplier = Mathf.Clamp(value, 1f, 5f);
 
         private void OnDrawGizmosSelected()
         {
