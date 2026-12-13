@@ -86,3 +86,26 @@
 - Traffic AI currently treats yellow as stop (conservative behaviour).
 - Signals and crossings are local Unity scene state; no Supabase data is required.
 - This is a simple prototype controller, not a certified road traffic simulation. Add yield rules, signal coordination, pedestrian pathfinding and intersection reservation before dense traffic.
+
+
+## Advanced lane changing and sidewalk pedestrians
+
+### Lane changing
+- Each traffic car can be assigned optional Left Lane Route and Right Lane Route references on `NeoLifeTrafficVehicleAI`.
+- Create separate waypoint route objects for each direction and lane. Keep corresponding lane paths aligned along the road.
+- When a traffic car detects another traffic AI vehicle ahead, it checks the adjacent lane for clearance and switches to the nearest waypoint on the available route.
+- Assign a dedicated lane-change mask that includes traffic vehicles and physical obstacles, but excludes decorative triggers and the car's own layer where possible.
+- Lane changing is a basic prototype: it does not yet model overtaking laws, turn indicators, merge priority or complex intersection reservations.
+
+### Pedestrians on sidewalks
+- Create a pedestrian prefab with a visible character, CapsuleCollider, NavMeshAgent and `NeoLifePedestrianWalkerAI`.
+- Create sidewalk waypoint transforms and add `NeoLifePedestrianRoute` to a route object. Assign the ordered sidewalk points.
+- Add `NeoLifePedestrianManager` to a scene object, assign the pedestrian prefab and sidewalk routes, then set Maximum Pedestrians.
+- Pedestrian colliders should use the Pedestrian tag and be included in the traffic AI Pedestrian Mask.
+- Where a sidewalk route crosses a road, place the pedestrian path through the existing `NeoLifePedestrianCrossingZone` trigger. Cars will stop while tagged pedestrians occupy that zone.
+- Bake NavMesh for sidewalks and crossing paths. Do not bake road vehicle lanes as pedestrian walkable surfaces unless intended.
+
+### Mobile performance
+- Start with 3–5 pedestrians and 2–4 traffic cars on Android, then profile before increasing counts.
+- Use simple colliders, low-cost character rigs, and avoid expensive per-frame allocations in traffic scripts.
+- Lane change and pedestrian systems are source foundations and still require Unity Editor and Android validation.
